@@ -12,4 +12,4 @@ Required by the brief's AI-tool policy: one row per AI use, submitted at Review 
 
 | Date | Member | Tool | What was asked | What was kept |
 |------|--------|------|----------------|---------------|
-| 2026-12-11 | Shrey | Claude | Reviewed the team work split against the EL brief; asked how the AI-use log should work | List of gaps in the split (report, repo/README, demo, comparison table, Review 1 baseline) for the team to assign; this AI_LOG.md file was created by Claude |
+| 2026-12-11 | Shrey | Claude | Reviewed the team work split against the EL brief| List of gaps in the split (report, repo/README, demo, comparison table, Review 1 baseline) for the team to assign; this AI_LOG.md file created.|
