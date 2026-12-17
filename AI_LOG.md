@@ -18,3 +18,7 @@ Required by the brief's AI-tool policy: one row per AI use, submitted at Review 
 | 2026-12-14 | Shrey | Claude | Asked for a visual explanation of why Jacobian column i is perpendicular to the line from joint i to the tip | Understanding only |
 | 2026-12-14 | Shrey | Claude | Checked my hand derivation of ∇E for ½‖e‖² | Pointed to sign/sin–cos slips; corrected by me |
 | 2026-12-17 | Shrey | Claude | Set up the repo skeleton: folders, requirements.txt, .gitignore, README setup and layout sections | Folder layout, requirements.txt, .gitignore and README edits, reviewed by me |
+| 2026-12-17 | Shrey | Claude | Suggested code for fk and jacobian (matching my derivation) and tests against finite differences | ik/arm.py, typed, tested and understood by me |
+| 2026-12-17 | Shrey | Claude | Suggested a Matplotlib dashboard (arm drawing, solver selector, λ slider, readouts) that calls the team's solvers, and explained it line by line | dashboard.py, read, tested and understood by me |
+| 2026-12-17 | Shrey | Claude | Explained what np.linalg is, which of its functions the project uses, and why @ is used for matrix multiplication | Understanding only |
+| 2026-12-17 | Shrey | Claude | Suggested code for the Jacobian transpose solver implementing my derived update θ ← θ + αJᵀe, and explained it line by line | ik/transpose.py, typed, tested and understood by me |
