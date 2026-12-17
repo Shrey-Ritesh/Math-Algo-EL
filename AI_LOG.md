@@ -16,3 +16,5 @@ Required by the brief's AI-tool policy: one row per AI use, submitted at Review 
 | 2026-12-12 | Shrey | Claude | Explained the concepts behind the Jacobian transpose method: forward kinematics, the Jacobian, the gradient-descent view of the update, step size, stopping criteria and singularities | Conceptual understanding only; all derivations to be worked out by me |
 | 2026-12-14 | Shrey | Claude | Checked my hand-derived Jacobian; asked why column 1 seemed to depend only on θ₁ | Pointed to the error (θ₁ appears in all three FK terms); corrected the derivation myself |
 | 2026-12-14 | Shrey | Claude | Asked for a visual explanation of why Jacobian column i is perpendicular to the line from joint i to the tip | Understanding only |
+| 2026-12-14 | Shrey | Claude | Checked my hand derivation of ∇E for ½‖e‖² | Pointed to sign/sin–cos slips; corrected by me |
+| 2026-12-17 | Shrey | Claude | Set up the repo skeleton: folders, requirements.txt, .gitignore, README setup and layout sections | Folder layout, requirements.txt, .gitignore and README edits, reviewed by me |

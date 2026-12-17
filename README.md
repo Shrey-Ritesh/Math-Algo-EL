@@ -24,10 +24,24 @@ They are compared on iterations to converge, time per step, behaviour near singu
 ## Setup
 
 ```bash
-git clone https://github.com/Shrey-Ritesh/math-algo-el.git
-cd math-algo-el
+git clone https://github.com/Shrey-Ritesh/Math-Algo-EL.git
+cd Math-Algo-EL
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+pytest
 ```
+
+## Repository layout
+
+| Path | Contents |
+|------|----------|
+| `ik/` | Core code: arm model, solvers, shared IK loop |
+| `tests/` | Tests (e.g. Jacobian vs finite differences, pseudo-inverse vs `np.linalg.pinv`) |
+| `experiments/` | Scripts that run the comparisons |
+| `results/` | Plots and tables produced by `experiments/` |
+| `report/` | LaTeX progress note and final report |
+| `slides/` | Beamer slides |
 
 ## Reproducing results
 
