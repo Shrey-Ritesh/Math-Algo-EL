@@ -16,10 +16,10 @@ They are compared on iterations to converge, time per step, behaviour near singu
 
 | Member | Area |
 |--------|------|
-| Member 1 | Arm model: forward kinematics, Jacobian, workspace, manipulability, animation |
-| Member 2 | Jacobian transpose solver, shared IK loop, step-size analysis, timing plots |
-| Member 3 | Pseudo-inverse solver, null space, singularity behaviour |
-| Member 4 | Damped least squares (fixed and adaptive) |
+| Aditya | Arm model: forward kinematics, Jacobian, workspace, manipulability, animation |
+| Shrey | Jacobian transpose solver, shared IK loop, step-size analysis, timing plots |
+| Suhas | Pseudo-inverse solver, null space, singularity behaviour |
+| Samarth | Damped least squares (fixed and adaptive) |
 
 ## Setup
 
