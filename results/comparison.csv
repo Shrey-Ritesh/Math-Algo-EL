@@ -1,4 +1,4 @@
 Method,Success (%),Mean iterations (converged),Mean final error,Mean time per step (us)
-Jacobian transpose,94,171.4,1.80e-03,7.76
-Pseudo-inverse,100,5.6,1.26e-04,21.16
-Damped least squares,100,5.6,2.07e-04,14.27
+Jacobian transpose,94,171.4,1.80e-03,7.65
+Pseudo-inverse,100,5.6,1.26e-04,21.42
+Damped least squares,100,5.6,2.07e-04,14.65

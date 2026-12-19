@@ -88,7 +88,7 @@ def n_link_jacobian(theta, lengths):
 
 
 rng = np.random.default_rng(42)
-link_counts = [3, 10, 30, 100, 300]
+link_counts = [3, 10, 30, 100, 300, 1_000, 3_000, 10_000, 30_000, 100_000]
 repeats = 1000
 timing_rows = []
 avg_times = []
