@@ -1,0 +1,126 @@
+% Samarth: Damped least-squares derivation (two slides).
+% Follows the existing Beamer deck convention: this file contains frames only.
+% Add \input{dls_math} to slides/main.tex to include these frames.
+
+\begingroup
+\definecolor{dlsink}{HTML}{163451}
+\definecolor{dlssea}{HTML}{007766}
+\definecolor{dlsrust}{HTML}{BA4619}
+\newcommand{\dlsTopic}[1]{\textcolor{dlsink}{\textbf{#1}}}
+\newcommand{\dlsnorm}[1]{\left\lVert #1 \right\rVert}
+\setbeamercolor{frametitle}{fg=black,bg=white}
+\setbeamertemplate{frametitle}{\vspace{2mm}\insertframetitle\par\vspace{1mm}}
+
+% -----------------------------------------------------------------------------
+% Slide 1: Local model, Jacobian and the two competing objectives.
+% -----------------------------------------------------------------------------
+\begin{frame}{Damped least squares: objective function}
+\small
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\begin{columns}[T,onlytextwidth]
+  \column{.37\linewidth}
+  \dlsTopic{Local linear model}\par\smallskip
+  Current tip $\mathbf p(\boldsymbol\theta)$ and target $\mathbf p_g$ give
+  \[
+    \mathbf e=\mathbf p_g-\mathbf p(\boldsymbol\theta),
+    \qquad
+    \mathbf q=\Delta\boldsymbol\theta.
+  \]
+  For a small joint update,
+  \[
+    \Delta\mathbf p\approx J\mathbf q,
+    \qquad J\in\mathbb R^{2\times3}.
+  \]
+  The desired local motion is therefore
+  \[
+    J\mathbf q\approx\mathbf e.
+  \]
+
+  \column{.61\linewidth}
+  \dlsTopic{Jacobian for a 3-link, 3-joint arm}\par\smallskip
+  Let $\phi_1=\theta_1$, $\phi_2=\theta_1+\theta_2$ and
+  $\phi_3=\theta_1+\theta_2+\theta_3$. Define
+  $s_i=L_i\sin\phi_i$ and $c_i=L_i\cos\phi_i$. Then
+  \[
+    J=\begin{bmatrix}
+      -(s_1+s_2+s_3)&-(s_2+s_3)&-s_3\\
+      c_1+c_2+c_3&c_2+c_3&c_3
+    \end{bmatrix}.
+  \]
+\end{columns}
+
+\vspace{2mm}
+\dlsTopic{Two goals, one objective}\par\smallskip
+\begin{columns}[T,onlytextwidth]
+  \column{.62\linewidth}
+  \[
+    \boxed{
+      E(\mathbf q)=
+      \underbrace{\dlsnorm{J\mathbf q-\mathbf e}^{2}}_{\text{tip-position mismatch}}
+      +\lambda^2\underbrace{\dlsnorm{\mathbf q}^{2}}_{\text{small joint changes}}
+    }
+  \]
+  \column{.35\linewidth}
+  \small
+  The first term moves the tip towards the target. The second penalises large joint rotations. The damping $\lambda>0$ sets the trade-off.
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% Slide 2: Minimiser, stability and the 2x2 task-space expression.
+% -----------------------------------------------------------------------------
+\begin{frame}{Damped least squares: solution and stability}
+\small
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\dlsTopic{Differentiate with respect to }$\mathbf q=\Delta\boldsymbol\theta$\dlsTopic{ and set the gradient to zero}
+\[
+  \nabla_{\mathbf q}E
+  =2J^{\mathsf T}(J\mathbf q-\mathbf e)+2\lambda^2\mathbf q=0
+  \quad\Longrightarrow\quad
+  (J^{\mathsf T}J+\lambda^2 I_3)\mathbf q=J^{\mathsf T}\mathbf e.
+\]
+\[
+  \boxed{\displaystyle
+  \Delta\boldsymbol\theta
+  =(J^{\mathsf T}J+\lambda^2I_3)^{-1}J^{\mathsf T}\mathbf e}
+\]
+
+\vspace{1mm}
+\begin{columns}[T,onlytextwidth]
+  \column{.47\linewidth}
+  \dlsTopic{Why this is a stable minimum}\par\smallskip
+  The Hessian is
+  \[
+    H=\nabla^2 E=2(J^{\mathsf T}J+\lambda^2I_3).
+  \]
+  For every nonzero $\mathbf v$ and $\lambda>0$,
+  \[
+    \begin{aligned}
+    \mathbf v^{\mathsf T}H\mathbf v
+      &=2\dlsnorm{J\mathbf v}^{2}
+        +2\lambda^2\dlsnorm{\mathbf v}^{2}\\[-1pt]
+      &>0.
+    \end{aligned}
+  \]
+  Hence $H$ is positive definite: $E$ is strictly convex and the stationary point is its unique global minimum.
+
+  \column{.49\linewidth}
+  \dlsTopic{Equivalent 2$\times$2 task-space form}\par\smallskip
+  Using associativity and the identity matrices,
+  \[
+    (J^{\mathsf T}J+\lambda^2I_3)J^{\mathsf T}
+    =J^{\mathsf T}(JJ^{\mathsf T}+\lambda^2I_2).
+  \]
+  Therefore,
+  \[
+    \boxed{\displaystyle
+    \Delta\boldsymbol\theta
+    =J^{\mathsf T}(JJ^{\mathsf T}+\lambda^2I_2)^{-1}\mathbf e}
+  \]
+  Only a $2\times2$ system is solved, regardless of the number of joints.
+\end{columns}
+\end{frame}
+
+\endgroup
