@@ -1,0 +1,135 @@
+% Jacobian transpose derivation (Shrey), typeset from handwritten notes.
+% Needs: \usepackage{amsmath, amssymb}
+
+\section*{Inverse Kinematics}
+
+% TODO: insert hand-drawn sketch of the 3-link arm (links l1, l2, l3; angles theta1, theta2, theta3; reach circle), e.g.
+% \begin{center}\includegraphics[width=0.5\linewidth]{figures/arm_sketch}\end{center}
+
+In forward kinematics, we find the tip position, given the angles.
+
+$\therefore$ $x$ \& $y$ coordinate is simply a function over $\theta_i$.
+
+The tip position $(x, y)$ will be
+\begin{align*}
+x &= l_1 \cos\theta_1 + l_2 \cos(\theta_1 + \theta_2) + l_3 \cos(\theta_1 + \theta_2 + \theta_3) \\
+y &= l_1 \sin\theta_1 + l_2 \sin(\theta_1 + \theta_2) + l_3 \sin(\theta_1 + \theta_2 + \theta_3)
+\end{align*}
+
+But in inverse kinematics, we have the position, but find all the $\theta_i$ angles,
+which is the \underline{hard part}.
+\[
+\therefore \quad \text{Solving } f(\theta_i) = t \qquad (t \rightarrow \text{target})
+\]
+
+Error
+\[
+e = t - f(\theta)
+\]
+
+\[
+\begin{bmatrix} dx \\ dy \end{bmatrix}
+=
+\underbrace{
+\begin{bmatrix}
+\dfrac{\partial x}{\partial \theta_1} & \dfrac{\partial x}{\partial \theta_2} & \dfrac{\partial x}{\partial \theta_3} \\[2ex]
+\dfrac{\partial y}{\partial \theta_1} & \dfrac{\partial y}{\partial \theta_2} & \dfrac{\partial y}{\partial \theta_3}
+\end{bmatrix}
+}_{\text{Jacobian}}
+\begin{bmatrix} d\theta_1 \\ d\theta_2 \\ d\theta_3 \end{bmatrix}
+\]
+
+Sizes:
+\begin{align*}
+\theta &= 3 \times 1 \\
+t,\ f(\theta),\ e &: 2 \times 1 \\
+J &: 2 \times 3 \\
+J^{T} e &= 3 \times 1
+\end{align*}
+
+Constraint: $\theta$ values are unconstrained in our model
+
+On differentiating
+\begin{align*}
+\frac{\partial x}{\partial \theta_1} &= -l_1 \sin\theta_1 - l_2 \sin(\theta_1 + \theta_2) - l_3 \sin(\theta_1 + \theta_2 + \theta_3) \\
+\frac{\partial x}{\partial \theta_2} &= -l_2 \sin(\theta_1 + \theta_2) - l_3 \sin(\theta_1 + \theta_2 + \theta_3) \\
+\frac{\partial x}{\partial \theta_3} &= -l_3 \sin(\theta_1 + \theta_2 + \theta_3) \\
+\frac{\partial y}{\partial \theta_1} &= l_1 \cos\theta_1 + l_2 \cos(\theta_1 + \theta_2) + l_3 \cos(\theta_1 + \theta_2 + \theta_3) \\
+\frac{\partial y}{\partial \theta_2} &= l_2 \cos(\theta_1 + \theta_2) + l_3 \cos(\theta_1 + \theta_2 + \theta_3) \\
+\frac{\partial y}{\partial \theta_3} &= l_3 \cos(\theta_1 + \theta_2 + \theta_3)
+\end{align*}
+
+So from this,
+\begin{enumerate}
+  \item If $\theta_1$ changes, all link positions change, whereas if $\theta_3$ changes, only link 3 changes.
+  \item Turning joint $i$ makes the tip move on a circle around joint $i$.
+
+        $\therefore$ Column $i$ is perpendicular to the line from joint $i$ to tip.
+  \item Joints near the base have more leverage. A small turn in joint 1 moves the tip the most compared to joint 3.
+\end{enumerate}
+
+\bigskip\hrule\bigskip
+
+Let $E$ be cost
+\begin{align*}
+E &= \frac{1}{2} \lVert e \rVert^2 \\
+  &= \frac{1}{2} \left( e_1^2 + e_2^2 \right)
+\end{align*}
+$e_1$ : error of $x$ \\
+$e_2$ : error of $y$
+\begin{align*}
+e_1 &= t_x - x(\theta) \\
+e_2 &= t_y - y(\theta)
+\end{align*}
+
+\begin{align*}
+\frac{\partial E}{\partial \theta_1}
+  &= e_1 \frac{\partial e_1}{\partial \theta_1} + e_2 \frac{\partial e_2}{\partial \theta_1} \\
+  &= -e_1 \frac{\partial x(\theta)}{\partial \theta_1} - e_2 \frac{\partial y(\theta)}{\partial \theta_1}
+\end{align*}
+
+\begin{align*}
+\frac{\partial E}{\partial \theta_1} &= -\left( e_1 J_{11} + e_2 J_{21} \right) \\
+\frac{\partial E}{\partial \theta_2} &= -\left( e_1 J_{12} + e_2 J_{22} \right) \\
+\frac{\partial E}{\partial \theta_3} &= -\left( e_1 J_{13} + e_2 J_{23} \right)
+\end{align*}
+
+\[
+\begin{bmatrix}
+\dfrac{\partial E}{\partial \theta_1} \\[2ex]
+\dfrac{\partial E}{\partial \theta_2} \\[2ex]
+\dfrac{\partial E}{\partial \theta_3}
+\end{bmatrix}
+= -
+\begin{bmatrix}
+J_{11} & J_{21} \\
+J_{12} & J_{22} \\
+J_{13} & J_{23}
+\end{bmatrix}
+\begin{bmatrix} e_1 \\ e_2 \end{bmatrix}
+\]
+
+\[
+\boxed{\nabla E = -J^{T} e}
+\]
+
+Now to change using gradient descent
+\[
+\Delta\theta = -\alpha \nabla E \qquad (\alpha \rightarrow \text{step size})
+\]
+\begin{align*}
+\theta &\leftarrow \theta + \Delta\theta \\
+\theta &\leftarrow \theta - \alpha \nabla E \\
+\theta &\leftarrow \theta - \alpha \left( -J^{T} e \right)
+\end{align*}
+\[
+\boxed{\theta \leftarrow \theta + \alpha J^{T} e}
+\]
+
+\bigskip
+
+Limitations:
+\begin{enumerate}
+  \item When arm is straight \& $e$ points along it, $J^{T} e$ becomes $0$.
+  \item When $\alpha$ is too large, each iteration overshoots.
+\end{enumerate}
