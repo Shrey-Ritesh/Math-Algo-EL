@@ -28,3 +28,4 @@ Required by the brief's AI-tool policy: one row per AI use, submitted at Review 
 | 2026-12-19 | Suhas | Gemini | Reviewed my ik/pseudoinverse.py and pointed out bugs (swapped tol values, backwards stopping check, missing lengths and lam=None arguments) | Fixed those bugs myself in ik/pseudoinverse.py |
 | 2026-12-19 | Suhas | Gemini | Reviewed tests/test_pseudoinverse.py and spotted an import syntax error in dashboard.py | Fixed import statement in dashboard.py |
 | 2026-12-19 | Suhas | Gemini | Suggested the code for  null-space demo,singularity behaviour and  timing benchmark sections | experiments/pseudoinverse_experiments.py, reviewed, tested, and understood by me |
+| 2026-12-19 | Shrey | Claude | Suggested a timing script for the Jacobian transpose, matching Suhas's timing setup | experiments/transpose_experiments.py typed, run and understood by me; results/transpose_timings.csv from my run |
