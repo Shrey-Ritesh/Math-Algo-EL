@@ -1,0 +1,18 @@
+% Implementation and library validation slide. Needs: \usepackage{amsmath, amssymb}
+\begin{frame}{Implementation and validation against a library}
+\begin{itemize}
+  \setlength{\itemsep}{0.9em}
+  \item \textbf{Core code (Python + NumPy, from scratch):}
+        \texttt{ik/arm.py} (\texttt{fk}, \texttt{jacobian}),
+        \texttt{ik/transpose.py} ($\Delta\theta = \alpha J^T e$, $\alpha = 0.05$), and
+        \texttt{ik/pseudoinverse.py} (SVD-based $\Delta\theta = V\Sigma^+ U^T e$, cutoff $10^{-10}$).
+  \item \textbf{Shared loop \& demo:} All solvers share the same loop (stop at
+        $\lVert e \rVert \le 10^{-3}$ or 500 iterations) and run live in \texttt{dashboard.py}.
+  \item \textbf{Jacobian check (\texttt{tests/test\_arm.py}):} Verified the analytical $J(\theta)$
+        against central finite differences ($h = 10^{-6}$, \texttt{atol = 1e-6}) on 5 seeded random poses.
+  \item \textbf{Library validation (\texttt{tests/test\_pseudoinverse.py}):} Our SVD solver
+        matches \texttt{np.linalg.pinv(J) @ e} (\texttt{np.allclose}) on the starting Jacobian,
+        a seeded random matrix, and a rank-1 straight-arm Jacobian.
+  \item \textbf{Result:} All \texttt{pytest} checks pass, library routines are used only for validation.
+\end{itemize}
+\end{frame}

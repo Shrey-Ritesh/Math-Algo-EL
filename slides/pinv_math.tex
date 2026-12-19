@@ -1,0 +1,96 @@
+% Jacobian pseudoinverse slide 
+% Needs: \usepackage{amsmath, amssymb}
+
+\begin{frame}{Jacobian Pseudoinverse}
+\scriptsize
+\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}\setlength{\belowdisplayshortskip}{1pt}
+\begin{columns}[T,onlytextwidth]
+
+% ---------------- Left: 1. Null Space ----------------
+\begin{column}{0.31\textwidth}
+\textbf{1. Null Space ($Jv = 0$)}
+
+Three unit links (right, up, up):
+\[
+J = \begin{bmatrix} -2 & -2 & -1 \\ 1 & 0 & 0 \end{bmatrix}
+\]
+$Jv = 0 \implies v_1 = 0,\; v_3 = -2v_2$:
+\[
+\mathcal{N}(J) = \operatorname{span}\!\left\{ \begin{bmatrix} 0 \\ 1 \\ -2 \end{bmatrix} \right\}
+\]
+
+For $J\Delta\theta = e = [a, b]^T$ with $\Delta\theta = [x_1, x_2, x_3]^T$:
+\begin{align*}
+x_1 &= b, \\
+x_3 &= -a - 2b - 2x_2.
+\end{align*}
+$x_2 = 0$ and $x_2 = 1$ give two turns $\Delta\theta_1, \Delta\theta_2$ with the same tip move:
+\[
+J(\Delta\theta_2 - \Delta\theta_1)
+= J\begin{bmatrix} 0 \\ 1 \\ -2 \end{bmatrix}
+= \begin{bmatrix} 0 \\ 0 \end{bmatrix}.
+\]
+\end{column}
+
+% ---------------- Middle: 2. Pseudoinverse & Min-Norm ----------------
+\begin{column}{0.35\textwidth}
+\textbf{2. Pseudoinverse \& Min-Norm}
+
+Thin SVD of $J \in \mathbb{R}^{2 \times n}$:
+\[
+J = U\Sigma V^T \quad (U^T U = I_2,\; V^T V = I_2)
+\]
+\[
+\boxed{J^+ = V\Sigma^+ U^T, \quad \Delta\theta_{\min} = J^+ e}
+\]
+Full-rank check ($\Sigma\Sigma^+ = I_2$):
+\[
+J(J^+ e) = (U\Sigma V^T)(V\Sigma^+ U^T e) = e.
+\]
+
+Split $\Delta\theta = \Delta\theta_{\mathrm{row}} + \Delta\theta_{\mathrm{null}}$ ($\Delta\theta_{\mathrm{row}} \perp \Delta\theta_{\mathrm{null}}$):
+\[
+\lVert \Delta\theta \rVert^2 = \lVert \Delta\theta_{\mathrm{row}} \rVert^2 + \lVert \Delta\theta_{\mathrm{null}} \rVert^2.
+\]
+All updates with the same tip move share $\Delta\theta_{\mathrm{row}} = J^+ e$.
+Norm is smallest when $\lVert \Delta\theta_{\mathrm{null}} \rVert = 0$:
+\[
+\boxed{\Delta\theta_{\min} = V\Sigma^+ U^T e}
+\]
+(purely in $\operatorname{row}(J)$, no null-space motion).
+\end{column}
+
+% ---------------- Right: 3. Singularity & 4. Complexity ----------------
+\begin{column}{0.30\textwidth}
+\textbf{3. Singularity \& Tolerance}
+\[
+\Delta\theta = \sum_i \frac{u_i^T e}{\sigma_i}\, v_i
+\]
+Nearly straight: small $\sigma_i \implies 1/\sigma_i$ blows up (e.g.\ $0.001 \to 1000$).
+
+Cutoff $\mathrm{tol} = 10^{-10}$:
+\[
+\sigma_i^+ = \begin{cases} 1/\sigma_i, & \sigma_i > \mathrm{tol} \\ 0, & \sigma_i \le \mathrm{tol} \end{cases}
+\]
+\[
+\boxed{\Delta\theta = \sum_{\sigma_i > \mathrm{tol}} \frac{u_i^T e}{\sigma_i}\, v_i}
+\]
+
+\smallskip\hrule\smallskip
+
+\textbf{4. Complexity ($J \in \mathbb{R}^{2 \times n}$)}
+
+Right-to-left: $\Delta\theta = V(\Sigma^+(U^T e))$
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item Thin SVD ($m{=}2$): $O(n)$
+  \item $U^T e,\; \Sigma^+(\cdot)$: $O(1)$
+  \item $V(\cdot)$: $(n{\times}2)(2{\times}1) \implies O(n)$
+\end{itemize}
+\[
+\boxed{\text{Time} = O(n), \quad \text{Memory} = O(n)}
+\]
+\end{column}
+
+\end{columns}
+\end{frame}

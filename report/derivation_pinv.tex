@@ -1,0 +1,133 @@
+% Jacobian pseudoinverse derivation (Suhas), typeset from handwritten notes.
+% Needs: \usepackage{amsmath, amssymb}
+
+\section*{Jacobian Pseudoinverse Derivations}
+
+\subsection*{1. Null Space}
+
+A joint turn $v \in \mathbb{R}^3$ produces zero tip movement when
+\[
+J v = 0.
+\]
+For three unit links pointing right, up, and up, the Jacobian is
+\[
+J = \begin{bmatrix} -2 & -2 & -1 \\ 1 & 0 & 0 \end{bmatrix}
+\implies
+\begin{bmatrix} -2 & -2 & -1 \\ 1 & 0 & 0 \end{bmatrix}
+\begin{bmatrix} v_1 \\ v_2 \\ v_3 \end{bmatrix}
+= \begin{bmatrix} 0 \\ 0 \end{bmatrix}.
+\]
+From the two rows,
+\begin{align*}
+-2v_1 - 2v_2 - v_3 &= 0, \\
+v_1 &= 0,
+\end{align*}
+which gives $v_3 = -2v_2$. So the null space of $J$ is
+\[
+\mathcal{N}(J) = \operatorname{span}\!\left\{ \begin{bmatrix} 0 \\ 1 \\ -2 \end{bmatrix} \right\}.
+\]
+
+Now take $J \Delta\theta = e$ for a tip movement $e = [a,\; b]^T$, with $\Delta\theta = [x_1,\; x_2,\; x_3]^T$:
+\begin{align*}
+-2x_1 - 2x_2 - x_3 &= a, \\
+x_1 &= b \implies -2b - 2x_2 - x_3 = a.
+\end{align*}
+\begin{itemize}
+  \item Setting $x_2 = 0$ gives $x_3 = -a - 2b$, so $\Delta\theta_1 = [b,\; 0,\; -a - 2b]^T$.
+  \item Setting $x_2 = 1$ gives $x_3 = -a - 2b - 2$, so $\Delta\theta_2 = [b,\; 1,\; -a - 2b - 2]^T$.
+\end{itemize}
+Both joint turns predict the exact same tip move $e$. Subtracting them gives a vector in $\mathcal{N}(J)$ that does not move the tip at all:
+\[
+J\!\left(
+\begin{bmatrix} b \\ 1 \\ -a - 2b - 2 \end{bmatrix}
+- \begin{bmatrix} b \\ 0 \\ -a - 2b \end{bmatrix}
+\right)
+= J \begin{bmatrix} 0 \\ 1 \\ -2 \end{bmatrix}
+= \begin{bmatrix} -2(0) - 2(1) + 2 \\ 0 \end{bmatrix}
+= \begin{bmatrix} 0 \\ 0 \end{bmatrix}.
+\]
+
+\bigskip\hrule\bigskip
+
+\subsection*{2. Pseudoinverse Update and Smallest Joint Turn}
+
+Take the thin Singular Value Decomposition (SVD) of $J \in \mathbb{R}^{2 \times n}$:
+\[
+J = U \Sigma V^T, \qquad
+U \in \mathbb{R}^{2 \times 2}\;(U^T U = U U^T = I_2), \quad
+\Sigma = \operatorname{diag}(\sigma_1, \sigma_2), \quad
+V \in \mathbb{R}^{n \times 2}\;(V^T V = I_2).
+\]
+The pseudoinverse and joint update are:
+\[
+\boxed{J^+ = V \Sigma^+ U^T, \qquad \Delta\theta_{\min} = J^+ e = V \Sigma^+ U^T e}
+\]
+
+\paragraph{Check (when full rank, $\sigma_1, \sigma_2 > 0 \implies \Sigma \Sigma^+ = I_2$).}
+\[
+J (J^+ e) = (U \Sigma V^T)(V \Sigma^+ U^T e) = U (\Sigma \Sigma^+) U^T e = U I_2 U^T e = e.
+\]
+
+\paragraph{Why it picks the smallest combined joint movement.}
+Any joint turn $\Delta\theta \in \mathbb{R}^n$ can be split into two perpendicular parts, one in the row space and one in the null space:
+\[
+\Delta\theta = \Delta\theta_{\mathrm{row}} + \Delta\theta_{\mathrm{null}}, \qquad
+\Delta\theta_{\mathrm{row}} \perp \Delta\theta_{\mathrm{null}} \quad
+(\Delta\theta_{\mathrm{row}}^T \Delta\theta_{\mathrm{null}} = 0).
+\]
+By the Pythagorean theorem:
+\[
+\lVert \Delta\theta \rVert^2 = \lVert \Delta\theta_{\mathrm{row}} \rVert^2 + \lVert \Delta\theta_{\mathrm{null}} \rVert^2.
+\]
+Every update that matches the desired tip move equally well has the same $\Delta\theta_{\mathrm{row}} = J^+ e$ and only differs by $\Delta\theta_{\mathrm{null}}$. So $\lVert \Delta\theta \rVert^2$ is smallest when $\lVert \Delta\theta_{\mathrm{null}} \rVert = 0$, giving $\Delta\theta_{\min} = J^+ e$ (since $V \Sigma^+ U^T e$ lies purely in $\operatorname{col}(V) = \operatorname{row}(J)$, with no wasted null-space motion).
+
+\bigskip\hrule\bigskip
+
+\subsection*{3. Singularity and Tolerance}
+
+Writing $\Delta\theta = V \Sigma^+ U^T e$ as a sum over the singular directions:
+\[
+\Delta\theta = \sum_{i} \frac{u_i^T e}{\sigma_i}\, v_i.
+\]
+When the arm is nearly straight, the smallest singular value $\sigma_i$ becomes very small, so dividing by $\sigma_i$ blows up the joint turn. For example:
+\[
+\text{If } \sigma_i = 0.001, \qquad \frac{1}{\sigma_i} = 1000.
+\]
+Even a small tip error $e$ then demands a huge turn, which breaks the local linear approximation $J \Delta\theta \approx \Delta x$ and makes the real arm overshoot.
+
+\paragraph{Handling zero singular values.}
+To avoid dividing by zero when the arm is fully straight ($\sigma_i = 0$), we use a small cutoff $\mathrm{tol}$ (e.g.\ $10^{-10}$) and set each entry of $\Sigma^+$ to:
+\[
+\sigma_i^+ =
+\begin{cases}
+1/\sigma_i, & \text{if } \sigma_i > \mathrm{tol}, \\
+0, & \text{if } \sigma_i \le \mathrm{tol}.
+\end{cases}
+\]
+The update becomes:
+\[
+\boxed{\Delta\theta = \sum_{\sigma_i > \mathrm{tol}} \frac{u_i^T e}{\sigma_i}\, v_i}
+\]
+This drops the unreachable direction and keeps the joint turns bounded.
+
+\bigskip\hrule\bigskip
+
+\subsection*{4. Time and Space Complexity}
+
+For an $n$-link planar arm, $J \in \mathbb{R}^{2 \times n}$, and we compute the update right-to-left:
+\[
+\Delta\theta = V(\Sigma^+(U^T e)).
+\]
+In the thin SVD $J = U \Sigma V^T$, the matrix sizes are:
+\[
+U : 2 \times 2, \qquad \Sigma : 2 \times 2, \qquad V : n \times 2 \quad (V^T : 2 \times n).
+\]
+\begin{itemize}
+  \item \textbf{Thin SVD of $J \in \mathbb{R}^{m \times n}$ ($m = 2$ fixed):} time is $O(m^2 n) = O(n)$; memory is $O(mn) = O(n)$.
+  \item \textbf{Step 1:} $U^T e$ is $(2 \times 2)(2 \times 1) \implies$ cost $= O(1)$.
+  \item \textbf{Step 2:} $\Sigma^+(U^T e)$ scales 2 entries $\implies$ cost $= O(1)$.
+  \item \textbf{Step 3:} $V(\Sigma^+(U^T e))$ is $(n \times 2)(2 \times 1) \implies$ cost $= O(n)$.
+\end{itemize}
+\[
+\boxed{\text{Total time per update} = O(n) + O(1) + O(1) + O(n) = O(n), \qquad \text{Total memory} = O(n)}
+\]
