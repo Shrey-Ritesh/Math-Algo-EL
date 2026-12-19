@@ -1,0 +1,60 @@
+% Implementation of the three IK solvers, with complexity.
+% Needs: \usepackage{amsmath, amssymb, booktabs}
+
+\section{Implementation}
+
+All solvers are written in Python with NumPy. The arm model is in
+\texttt{ik/arm.py}: \texttt{fk} gives the tip position $f(\theta)$ and
+\texttt{jacobian} gives the $2 \times 3$ Jacobian $J(\theta)$.
+
+\paragraph{Shared loop.}
+All three methods use the same loop and differ only in the update
+$\Delta\theta$:
+\begin{enumerate}
+  \item Compute the error $e = t - f(\theta)$.
+  \item If $\lVert e \rVert < 10^{-3}$, stop.
+  \item Compute $J(\theta)$ and the update $\Delta\theta$.
+  \item Set $\theta \leftarrow \theta + \Delta\theta$ and save $\theta$ in the history.
+\end{enumerate}
+The loop runs for at most 500 iterations.
+
+\paragraph{Jacobian transpose} (\texttt{ik/transpose.py}).
+$\Delta\theta = \alpha J^{T} e$ with step size $\alpha = 0.05$.
+This is one matrix-vector product, with no inverse.
+
+\paragraph{Pseudo-inverse} (\texttt{ik/pseudoinverse.py}).
+$\Delta\theta = J^{+} e$, built from the SVD $J = U \Sigma V^{T}$:
+\[
+\Delta\theta = V \, \Sigma^{+} \, U^{T} e ,
+\]
+where $\Sigma^{+}$ replaces each singular value $\sigma_i$ by $1/\sigma_i$.
+Singular values below $10^{-10}$ are set to zero instead, so a straight arm
+does not cause a division by zero.
+
+\paragraph{Damped least squares.}
+$\Delta\theta = J^{T} (J J^{T} + \lambda^2 I)^{-1} e$.
+Only a $2 \times 2$ system is solved, since $J J^{T}$ is $2 \times 2$.
+The term $\lambda^2 I$ keeps the step bounded near singular poses. We use a
+fixed $\lambda$ and an adaptive $\lambda$ that grows as the arm nears a
+singular pose.
+
+\paragraph{Complexity.}
+For an arm with $n$ links, $J$ is $2 \times n$. Computing $f(\theta)$ and
+$J(\theta)$ costs $O(n)$ each. The cost of one update is:
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Method & Main operation & Time & Memory \\
+\midrule
+Jacobian transpose   & $J^{T} e$                         & $O(n)$ & $O(n)$ \\
+Pseudo-inverse       & SVD of $J$                        & $O(n)$ & $O(n)$ \\
+Damped least squares & $J J^{T}$, then a $2 \times 2$ solve & $O(n)$ & $O(n)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All three are $O(n)$ per step because $J$ has only 2 rows. A full solve of
+$K$ iterations costs $O(Kn)$ time, and $O(Kn)$ memory if every pose is kept
+in the history. The Jacobian transpose has the cheapest step but usually
+needs the most iterations.

@@ -1,0 +1,64 @@
+% Problem statement (Shrey).
+% Needs: \usepackage{amsmath, amssymb}
+
+\section{Problem Statement}
+
+We study a planar robot arm made of three links of lengths
+$l_1, l_2, l_3$, joined by revolute joints with angles
+$\theta = (\theta_1, \theta_2, \theta_3)^{T}$. Each angle is measured
+relative to the previous link, and the base is fixed at the origin $(0,0)$.
+
+\paragraph{Forward kinematics.}
+Given the joint angles, the tip position $f(\theta) \in \mathbb{R}^2$ is
+\begin{align*}
+x(\theta) &= l_1 \cos\theta_1 + l_2 \cos(\theta_1 + \theta_2) + l_3 \cos(\theta_1 + \theta_2 + \theta_3), \\
+y(\theta) &= l_1 \sin\theta_1 + l_2 \sin(\theta_1 + \theta_2) + l_3 \sin(\theta_1 + \theta_2 + \theta_3).
+\end{align*}
+This direction is easy: one evaluation gives the answer.
+
+\paragraph{Inverse kinematics.}
+The problem to solve is the reverse one. For a given target point
+$t = (t_x, t_y)^{T}$, we need to find joint angles $\theta$ such that
+\[
+f(\theta) = t .
+\]
+Now, we minimise the squared tip error
+\[
+\min_{\theta \in \mathbb{R}^3} \; E(\theta) = \frac{1}{2} \lVert t - f(\theta) \rVert^2 .
+\]
+
+\paragraph{Why is it hard?}
+\begin{enumerate}
+  \item \textbf{Nonlinear:} $f$ is built from sines and cosines of sums of
+        angles, so there is no simple closed form to invert in general.
+  \item \textbf{Redundant:} There are 3 unknowns and 2 equations, so a
+        reachable target usually has infinitely many solutions.
+  \item \textbf{Reachability:} With $L = l_1 + l_2 + l_3$, a target with
+        $\lVert t \rVert > L$ cannot be reached at all, it goes beyond the maximum radius when it is a full straight arm.
+  \item \textbf{Singular poses:} When the arm is straight, the Jacobian
+        $J = \partial f / \partial \theta$ loses rank, and the tip cannot move
+        along the arm at that instant. Update rules can stall or take huge
+        steps near such poses.
+\end{enumerate}
+
+\paragraph{Approach:}
+We solve the problem iteratively: starting from an
+initial pose $\theta_0$, we repeatedly linearise $f$ using the Jacobian and
+apply an update $\theta \leftarrow \theta + \Delta\theta$ until the tip is
+within a tolerance of the target. We compare the 3 methods:
+\begin{enumerate}
+  \item Jacobian transpose: $\Delta\theta = \alpha J^{T} e$,
+  \item Jacobian pseudo-inverse (via SVD): $\Delta\theta = J^{+} e$,
+  \item Damped least squares: $\Delta\theta = J^{T} (J J^{T} + \lambda^2 I)^{-1} e$,
+\end{enumerate}
+where $e = t - f(\theta)$ is the current tip error.
+
+\paragraph{Goal:}
+We will compare the three methods on iterations to converge, time per step,
+behaviour near singular (straight-arm) poses, and how the cost scales with
+the number of links. All core algorithms are written from scratch in Python
+with NumPy, library routines are used only to validate results.
+
+\paragraph{Assumptions:}
+The arm is planar and purely kinematic (no masses, forces or dynamics),
+joint angles are unconstrained, and there are no obstacles.
