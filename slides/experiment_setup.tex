@@ -1,0 +1,13 @@
+% Experiment setup slide. Needs: \usepackage{amsmath, amssymb}
+\begin{frame}{Experiment setup: data, sizes, metrics}
+\begin{itemize}
+  \setlength{\itemsep}{1.5em}
+  \item \textbf{Data:} A 3-link planar arm, using fixed poses like bent,
+        nearly straight and random poses.
+  \item \textbf{Sizes:} Link lengths $[1.5,\ 1.2,\ 0.9]$ and $[1,\ 1,\ 1]$ for
+        singularity; at most 500 iterations, stopping when the tip is within
+        $10^{-3}$.
+  \item \textbf{Metrics:} Iterations to converge, time per step, $\sigma_{\min}$
+        and the joint step $\lVert \Delta\theta \rVert$ near singular poses.
+\end{itemize}
+\end{frame}

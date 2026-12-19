@@ -1,0 +1,21 @@
+% Problem slide. Needs: \usepackage{amsmath, amssymb}
+\begin{frame}{Problem}
+We move the tip of a simulated 3-link planar robot arm to a target point by
+solving inverse kinematics iteratively, and compare three update rules:
+\begin{enumerate}
+  \item Jacobian transpose
+  \item Jacobian pseudo-inverse (via SVD)
+  \item Damped least squares (Levenberg--Marquardt), fixed and adaptive damping
+\end{enumerate}
+
+\bigskip
+\textbf{Given:} Link lengths, target and initial angles.
+
+\medskip
+\textbf{Estimate:} Joint angles $\theta$ such that the error between tip point
+and target point is minimized.
+
+\medskip
+\textbf{Output:} Final joint angles $\theta$, final error and iterations taken.
+Compare the methods by time complexity and limitations.
+\end{frame}

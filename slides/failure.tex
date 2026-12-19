@@ -1,0 +1,19 @@
+% Failure case slide. Needs: \usepackage{amsmath, amssymb}
+\begin{frame}{Failure case and why it happens}
+\begin{itemize}
+  \setlength{\itemsep}{1.2em}
+  \item For a nearly straight arm, the pseudo-inverse blows up after one step:
+        $\lVert \Delta\theta \rVert = 21.7$ and the error grows from $0.14$ to $4.07$.\\
+        \textbf{Reason:} $\sigma_{\min} = 4.6 \times 10^{-3}$ and $J^{+}$ scales by
+        $1/\sigma$, so a tiny $\sigma$ gives a huge joint step that overshoots.
+  \item When the arm is fully straight, $\sigma$ becomes $0$ and the tip can't move
+        along the arm. The same applies to the Jacobian transpose, because
+        $J^{T} e = 0$ when $e$ points along the arm, so nothing can reduce the
+        error along the arm.
+\end{itemize}
+
+\bigskip
+\textbf{Fix:} Damped least squares adds $\lambda^2$, which keeps the step bounded
+near singular poses. At an exactly straight pose, every method needs a small
+nudge to bend the arm.
+\end{frame}
