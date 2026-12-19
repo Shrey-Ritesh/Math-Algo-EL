@@ -1,37 +1,16 @@
-% Jacobian transpose maths slides (Shrey), typeset from derivation_jt.tex.
-% Content blocks chosen by Shrey: slide 1 = 2,3,4; slide 2 = 7,8; slide 3 = 9,10,11,12,13.
+% Jacobian transpose maths slide (Shrey), typeset from derivation_jt.tex.
+% One slide, layout chosen by Shrey: partials + insights | cost and chain rule | gradient and update.
 % Needs: \usepackage{amsmath, amssymb}
 
-% ---------------- Slide 1 ----------------
-\begin{frame}{TODO: slide 1 title}
-The tip position $(x, y)$ will be
-\begin{align*}
-x &= l_1 \cos\theta_1 + l_2 \cos(\theta_1 + \theta_2) + l_3 \cos(\theta_1 + \theta_2 + \theta_3) \\
-y &= l_1 \sin\theta_1 + l_2 \sin(\theta_1 + \theta_2) + l_3 \sin(\theta_1 + \theta_2 + \theta_3)
-\end{align*}
-
-\[
-\therefore \quad \text{Solving } f(\theta_i) = t \qquad (t \rightarrow \text{target})
-\qquad\qquad
-\text{Error } e = t - f(\theta)
-\]
-
-\[
-\begin{bmatrix} dx \\ dy \end{bmatrix}
-=
-\underbrace{
-\begin{bmatrix}
-\dfrac{\partial x}{\partial \theta_1} & \dfrac{\partial x}{\partial \theta_2} & \dfrac{\partial x}{\partial \theta_3} \\[2ex]
-\dfrac{\partial y}{\partial \theta_1} & \dfrac{\partial y}{\partial \theta_2} & \dfrac{\partial y}{\partial \theta_3}
-\end{bmatrix}
-}_{\text{Jacobian}}
-\begin{bmatrix} d\theta_1 \\ d\theta_2 \\ d\theta_3 \end{bmatrix}
-\]
-\end{frame}
-
-% ---------------- Slide 2 ----------------
-\begin{frame}{TODO: slide 2 title}
-\footnotesize
+\begin{frame}{Jacobian Transpose}
+\scriptsize
+% spacing only: tighter gaps around equations so the slide fits
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{2pt}
+\begin{columns}[T,onlytextwidth]
+% ---------------- Left: partial derivatives and insights ----------------
+\begin{column}{0.38\textwidth}
+\tiny
 On differentiating
 \begin{align*}
 \frac{\partial x}{\partial \theta_1} &= -l_1 \sin\theta_1 - l_2 \sin(\theta_1 + \theta_2) - l_3 \sin(\theta_1 + \theta_2 + \theta_3) \\
@@ -43,26 +22,23 @@ On differentiating
 \end{align*}
 
 So from this,
-\begin{enumerate}
+\begin{enumerate}\setlength{\itemsep}{1pt}
   \item If $\theta_1$ changes, all link positions change, whereas if $\theta_3$ changes, only link 3 changes.
   \item Turning joint $i$ makes the tip move on a circle around joint $i$.
         $\therefore$ Column $i$ is perpendicular to the line from joint $i$ to tip.
   \item Joints near the base have more leverage. A small turn in joint 1 moves the tip the most compared to joint 3.
 \end{enumerate}
-\end{frame}
+\end{column}
 
-% ---------------- Slide 3 ----------------
-\begin{frame}{TODO: slide 3 title}
-\footnotesize
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}
+% ---------------- Middle: cost and chain rule ----------------
+\begin{column}{0.30\textwidth}
 Let $E$ be cost
 \[
 E = \frac{1}{2} \lVert e \rVert^2 = \frac{1}{2} \left( e_1^2 + e_2^2 \right)
 \]
-$e_1$ : error of $x$, \quad $e_2$ : error of $y$
+$e_1$ : error of $x$, \ $e_2$ : error of $y$
 \[
-e_1 = t_x - x(\theta), \qquad e_2 = t_y - y(\theta)
+e_1 = t_x - x(\theta), \quad e_2 = t_y - y(\theta)
 \]
 \begin{align*}
 \frac{\partial E}{\partial \theta_1}
@@ -75,11 +51,13 @@ e_1 = t_x - x(\theta), \qquad e_2 = t_y - y(\theta)
 \frac{\partial E}{\partial \theta_3} &= -\left( e_1 J_{13} + e_2 J_{23} \right)
 \end{align*}
 \end{column}
-\begin{column}{0.48\textwidth}
+
+% ---------------- Right: gradient and update ----------------
+\begin{column}{0.28\textwidth}
 \[
 \begin{bmatrix}
-\dfrac{\partial E}{\partial \theta_1} \\[1.5ex]
-\dfrac{\partial E}{\partial \theta_2} \\[1.5ex]
+\dfrac{\partial E}{\partial \theta_1} \\[3ex]
+\dfrac{\partial E}{\partial \theta_2} \\[3ex]
 \dfrac{\partial E}{\partial \theta_3}
 \end{bmatrix}
 = -
