@@ -3,7 +3,7 @@ from ik.arm import fk,jacobian
 
 def solver(J,error,tol=1e-10):
     U, s, Vt = np.linalg.svd(J, full_matrices=False)   # Decomposing the Jacobian using SVD
-    s_inv = np.where(s > tol, 1.0 / s, 0.0)            
+    s_inv = np.divide(1.0, s, out=np.zeros_like(s), where=s > tol)
     delta_theta = Vt.T @ (s_inv * (U.T @ error))       
     return delta_theta
 
