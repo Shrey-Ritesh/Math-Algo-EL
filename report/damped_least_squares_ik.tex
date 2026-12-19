@@ -1,0 +1,257 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage[a4paper,margin=0.82in]{geometry}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  pdftitle={Damped Least Squares Inverse Kinematics},
+  pdfsubject={Concise derivation for a three-link planar robotic arm}
+}
+
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert_2}
+\newcommand{\trans}{\mathsf{T}}
+
+\title{Damped Least Squares Inverse Kinematics\\
+\large Three-Link Planar Robotic Arm with Three Revolute Joints}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+% ============================================================
+\section{Damped least squares objective}
+% ============================================================
+
+Let the three joint angles be $\bm{\theta}=(\theta_1,\theta_2,\theta_3)^\trans$. At the current configuration, let $\bm{p}=(x,y)^\trans$ be the tip position and let $\bm{p}_{\mathrm{goal}}=(x_g,y_g)^\trans$ be the target. Define the Cartesian error and proposed joint-angle update as
+\[
+\bm{e}=\bm{p}_{\mathrm{goal}}-\bm{p}
+=\begin{bmatrix}x_g-x\\y_g-y\end{bmatrix},
+\qquad
+\bm{q}=\Delta\bm{\theta}\in\R^3.
+\]
+The Jacobian $J\in\R^{2\times3}$ maps a small joint-angle change to the corresponding first-order tip displacement:
+\[
+\Delta\bm{p}\approx J\bm{q}.
+\]
+Ideally, $J\bm{q}=\bm{e}$. Since there are two task-space coordinates and three joint variables, this equation may have multiple solutions. We therefore minimise an objective that balances target accuracy against the size of the joint update:
+\begin{equation}
+\boxed{
+E(\bm{q})=
+\underbrace{\norm{J\bm{q}-\bm{e}}^2}_{\text{tip-displacement error}}
++\lambda^2\underbrace{\norm{\bm{q}}^2}_{\text{joint-movement penalty}}
+}
+\label{eq:objective}
+\end{equation}
+where $\lambda>0$ is the damping parameter. The first term penalises the mismatch between the desired tip displacement and the displacement predicted by the Jacobian. The second penalises large joint-angle changes. Larger $\lambda$ favours smaller updates; smaller positive $\lambda$ places greater emphasis on matching the desired displacement.
+
+% ============================================================
+\section{Jacobian for the three-link planar arm}
+% ============================================================
+
+Let the link lengths be $L_1,L_2,L_3$. The absolute link orientations, measured from the positive $x$-axis, are
+\[
+\phi_1=\theta_1,\qquad
+\phi_2=\theta_1+\theta_2,\qquad
+\phi_3=\theta_1+\theta_2+\theta_3.
+\]
+The Jacobian is the matrix of partial derivatives of the tip coordinates with respect to the joint angles:
+\[
+J=\frac{\partial(x,y)}{\partial(\theta_1,\theta_2,\theta_3)}\in\R^{2\times3}.
+\]
+For this arm, its entries are
+\begin{equation}
+\boxed{
+J=
+\begin{bmatrix}
+-L_1\sin\phi_1-L_2\sin\phi_2-L_3\sin\phi_3
+&-L_2\sin\phi_2-L_3\sin\phi_3
+&-L_3\sin\phi_3\\[0.45em]
+L_1\cos\phi_1+L_2\cos\phi_2+L_3\cos\phi_3
+&L_2\cos\phi_2+L_3\cos\phi_3
+&L_3\cos\phi_3
+\end{bmatrix}.
+}
+\label{eq:jacobian}
+\end{equation}
+The first column describes the effect of joint 1 on all three links, the second describes the effect of joint 2 on links 2 and 3, and the third describes the effect of joint 3 on link 3. The Jacobian is evaluated at the current joint configuration at each iteration.
+
+% ============================================================
+\section{Minimising the objective}
+% ============================================================
+
+Using $\norm{\bm{v}}^2=\bm{v}^\trans\bm{v}$, expand Equation~\eqref{eq:objective}:
+\begin{align}
+E(\bm{q})
+&=(J\bm{q}-\bm{e})^\trans(J\bm{q}-\bm{e})
++\lambda^2\bm{q}^\trans\bm{q}\\
+&=\bm{q}^\trans J^\trans J\bm{q}
+-2\bm{e}^\trans J\bm{q}
++\bm{e}^\trans\bm{e}
++\lambda^2\bm{q}^\trans\bm{q}.
+\label{eq:expanded}
+\end{align}
+The two cross terms combine because they are transposes of the same scalar:
+$\bm{e}^\trans J\bm{q}=\bm{q}^\trans J^\trans\bm{e}$.
+
+\subsection{Gradient with respect to the joint-change vector}
+
+Since $\bm{q}=(q_1,q_2,q_3)^\trans$, the gradient is the vector of partial derivatives with respect to its components:
+\[
+\nabla_{\bm{q}}E=
+\begin{bmatrix}
+\partial E/\partial q_1\\
+\partial E/\partial q_2\\
+\partial E/\partial q_3
+\end{bmatrix}.
+\]
+We use the identities
+\[
+\nabla_{\bm{q}}(\bm{q}^\trans M\bm{q})=(M+M^\trans)\bm{q},
+\qquad
+\nabla_{\bm{q}}(\bm{b}^\trans\bm{q})=\bm{b},
+\]
+for constant $M$ and $\bm{b}$, and the gradient of a constant is zero. Because $J^\trans J$ is symmetric, differentiating each term in Equation~\eqref{eq:expanded} gives
+\[
+\begin{aligned}
+\nabla_{\bm{q}}(\bm{q}^\trans J^\trans J\bm{q})&=2J^\trans J\bm{q},\\
+\nabla_{\bm{q}}(-2\bm{e}^\trans J\bm{q})&=-2J^\trans\bm{e},\\
+\nabla_{\bm{q}}(\bm{e}^\trans\bm{e})&=\bm{0},\\
+\nabla_{\bm{q}}(\lambda^2\bm{q}^\trans\bm{q})&=2\lambda^2\bm{q}.
+\end{aligned}
+\]
+Thus,
+\begin{equation}
+\boxed{
+\nabla_{\bm{q}}E=
+2J^\trans J\bm{q}-2J^\trans\bm{e}+2\lambda^2\bm{q}.
+}
+\label{eq:gradient}
+\end{equation}
+
+\subsection{Stationary point and DLS update}
+
+At an unconstrained stationary point, the gradient is zero. Setting Equation~\eqref{eq:gradient} equal to zero and rearranging gives
+\begin{align}
+2J^\trans J\bm{q}-2J^\trans\bm{e}+2\lambda^2\bm{q}&=\bm{0},\\
+(J^\trans J+\lambda^2I_3)\bm{q}&=J^\trans\bm{e}.
+\end{align}
+Therefore, the joint-space DLS update is
+\begin{equation}
+\boxed{
+\Delta\bm{\theta}=\bm{q}
+=(J^\trans J+\lambda^2I_3)^{-1}J^\trans\bm{e}.
+}
+\label{eq:joint-dls}
+\end{equation}
+
+% ============================================================
+\section{Hessian and second-derivative test}
+% ============================================================
+
+A zero gradient identifies a stationary point, but does not alone distinguish a minimum from a maximum or saddle point. The Hessian is the matrix of second-order partial derivatives. Differentiating Equation~\eqref{eq:gradient} with respect to $\bm{q}$ gives
+\begin{equation}
+H=\nabla_{\bm{q}}^2E
+=2J^\trans J+2\lambda^2I_3
+=2(J^\trans J+\lambda^2I_3).
+\label{eq:hessian}
+\end{equation}
+
+A symmetric matrix $H$ is positive definite if $\bm{v}^\trans H\bm{v}>0$ for every nonzero vector $\bm{v}$. The Hessian in Equation~\eqref{eq:hessian} is symmetric. For any $\bm{v}\in\R^3$, $\bm{v}\ne\bm{0}$,
+\begin{align}
+\bm{v}^\trans H\bm{v}
+&=2\bm{v}^\trans J^\trans J\bm{v}
++2\lambda^2\bm{v}^\trans\bm{v}\\
+&=2\norm{J\bm{v}}^2+2\lambda^2\norm{\bm{v}}^2\\
+&>0,
+\end{align}
+because the first term is non-negative and the second is strictly positive when $\lambda>0$ and $\bm{v}\ne\bm{0}$. Hence,
+\begin{equation}
+\boxed{H\text{ is positive definite for every }\lambda>0.}
+\end{equation}
+The objective is therefore strictly convex, and its stationary point is its unique global minimum. It cannot be a maximum or a saddle point. This result applies to each linearised DLS subproblem; it does not by itself guarantee convergence of the full nonlinear iterative inverse-kinematics process.
+
+% ============================================================
+\section{Equivalent task-space form}
+% ============================================================
+
+The joint-space expression in Equation~\eqref{eq:joint-dls} requires a $3\times3$ inverse. It can be rewritten using a $2\times2$ matrix. Define
+\[
+A=J^\trans J+\lambda^2I_3,
+\qquad
+B=JJ^\trans+\lambda^2I_2.
+\]
+By associativity and the identity-matrix property,
+\begin{align}
+AJ^\trans
+&=(J^\trans J+\lambda^2I_3)J^\trans\\
+&=J^\trans(JJ^\trans)+\lambda^2J^\trans\\
+&=J^\trans(JJ^\trans+\lambda^2I_2)\\
+&=J^\trans B.
+\label{eq:push-through}
+\end{align}
+For $\lambda>0$, $B$ is invertible as well. Multiplying Equation~\eqref{eq:push-through} on the left by $A^{-1}$ and on the right by $B^{-1}$ gives
+\[
+A^{-1}J^\trans=J^\trans B^{-1}.
+\]
+Substituting this identity into Equation~\eqref{eq:joint-dls} yields the equivalent task-space form:
+\begin{equation}
+\boxed{
+\Delta\bm{\theta}
+=J^\trans(JJ^\trans+\lambda^2I_2)^{-1}\bm{e}.
+}
+\label{eq:task-dls}
+\end{equation}
+This form involves a $2\times2$ system because the tip position has two Cartesian coordinates.
+
+% ============================================================
+\section{Invertibility of the joint-space damped matrix}
+% ============================================================
+
+The inverse in Equation~\eqref{eq:joint-dls} requires
+\[
+M=J^\trans J+\lambda^2I_3
+\]
+to be invertible. This can be proved by showing that $M$ is symmetric positive definite. First, $M^\trans=M$, since $J^\trans J$ and $I_3$ are symmetric. For any nonzero $\bm{v}\in\R^3$,
+\begin{align}
+\bm{v}^\trans M\bm{v}
+&=\bm{v}^\trans J^\trans J\bm{v}
++\lambda^2\bm{v}^\trans\bm{v}\\
+&=\norm{J\bm{v}}^2+\lambda^2\norm{\bm{v}}^2\\
+&>0,
+\end{align}
+because $\norm{J\bm{v}}^2\geq0$ and $\lambda^2\norm{\bm{v}}^2>0$ for $\lambda>0$ and $\bm{v}\ne\bm{0}$. Thus $M$ is symmetric positive definite. Every symmetric positive-definite matrix is invertible, so
+\begin{equation}
+\boxed{J^\trans J+\lambda^2I_3\text{ is invertible for every }\lambda>0.}
+\end{equation}
+This does not require $J$ itself to be invertible. Even at a singular arm configuration, the positive damping term ensures that the matrix in the joint-space DLS expression is invertible. If $\lambda=0$, this guarantee disappears; for a $2\times3$ Jacobian, $\operatorname{rank}(J^\trans J)\leq2$, so $J^\trans J$ is necessarily singular.
+
+\vspace{0.5em}
+\hrule
+\vspace{0.5em}
+\textbf{DLS update used at each iteration:}
+\[
+\boxed{
+\Delta\bm{\theta}
+=J^\trans(JJ^\trans+\lambda^2I_2)^{-1}
+\bigl(\bm{p}_{\mathrm{goal}}-\bm{p}\bigr),
+\qquad \lambda>0.
+}
+\]
+The Jacobian and error are recomputed at the updated joint configuration before the next iteration.
+
+\end{document}
