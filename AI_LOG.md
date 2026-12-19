@@ -23,3 +23,8 @@ Required by the brief's AI-tool policy: one row per AI use, submitted at Review 
 | 2026-12-17 | Shrey | Claude | Explained what np.linalg is, which of its functions the project uses, and why @ is used for matrix multiplication | Understanding only |
 | 2026-12-17 | Shrey | Claude | Suggested code for the Jacobian transpose solver implementing my derived update θ ← θ + αJᵀe, and explained it line by line | ik/transpose.py, typed, tested and understood by me |
 | 2026-12-19 | Shrey | Claude | Converted my handwritten derivations (forward kinematics, Jacobian, ∇E, update rule) into LaTeX for the report and slides | report/derivation_jt.tex and slides/jt_math.tex; LaTeX formatting and the requested fixes only, content mine |
+| 2026-12-19 | Suhas | Gemini | Reviewed the team plan and EL brief to list Member 3's required files, allowed libraries, and study topics | Task checklist and study plan; nothing pasted into code |
+| 2026-12-19 | Suhas | Gemini | Asked for conceptual explanations of null space, SVD, Moore–Penrose pseudoinverse, minimum-norm property, singularities, and O(n) complexity | Conceptual understanding only; all derivations to be written by me |
+| 2026-12-19 | Suhas | Gemini | Reviewed my ik/pseudoinverse.py and pointed out bugs (swapped tol values, backwards stopping check, missing lengths and lam=None arguments) | Fixed those bugs myself in ik/pseudoinverse.py |
+| 2026-12-19 | Suhas | Gemini | Reviewed tests/test_pseudoinverse.py and spotted an import syntax error in dashboard.py | Fixed import statement in dashboard.py |
+| 2026-12-19 | Suhas | Gemini | Suggested the code for  null-space demo,singularity behaviour and  timing benchmark sections | experiments/pseudoinverse_experiments.py, reviewed, tested, and understood by me |
