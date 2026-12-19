@@ -1,0 +1,183 @@
+% Aditya. Include with amsmath, amssymb, tikz and the arrows.meta library.
+\begingroup
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\definecolor{major}{HTML}{007765}
+\definecolor{minor}{HTML}{B74417}
+\definecolor{arm}{HTML}{1E3655}
+
+
+
+\section{The Motion Ellipse}
+When the arm stretches almost horizontally to the right, a small turn at the base moves
+the tip mostly up or down. How far can it move left or right for the same amount of turning?
+
+At a given pose, the Jacobian predicts the displacement of the tip from the changes in
+the three joint angles,
+\[
+ \Delta p\approx J\Delta\theta,\qquad
+ \Delta\theta=\begin{pmatrix}\Delta\theta_1\\\Delta\theta_2\\\Delta\theta_3\end{pmatrix},
+ \qquad J\in\mathbb R^{2\times3}.
+\]
+To compare directions fairly, we allow the same combined turn in every case,
+$\norm{\Delta\theta}\leq\rho$, where $\rho$ is a small angle in radians.
+
+\subsection*{Which joint turns produce which tip movements?}
+In the map $Ax$ from class, take $A=J$ and $x=\Delta\theta$. Using SVD,
+\[
+ J=U\Sigma V\T
+ =\begin{bmatrix}u_1&u_2\end{bmatrix}
+ \begin{bmatrix}\sigma_1&0&0\\0&\sigma_2&0\end{bmatrix}
+ \begin{bmatrix}v_1\T\\[3pt]v_2\T\\[3pt]v_3\T\end{bmatrix}.
+\]
+Each $v_i\in\mathbb R^3$ tells us how to turn the three joints together. Its entries give
+the relative amounts and signs of the turns. Each $u_i\in\mathbb R^2$ points in a
+direction the tip can move along the $x,y$ plane when $\sigma_i>0$.
+
+To see how they pair up, multiply $J=U\Sigma V\T$ on the right by $V$. Since $V\T V=I_3$,
+\[
+ JV=U\Sigma
+ \quad\Longrightarrow\quad
+ \begin{bmatrix}Jv_1&Jv_2&Jv_3\end{bmatrix}
+ =\begin{bmatrix}\sigma_1u_1&\sigma_2u_2&0\end{bmatrix}.
+\]
+Read across the columns. Turning by $\rho v_1$ moves the tip by $\rho\sigma_1$ along
+$u_1$ in the linear model. Turning by $\rho v_2$ gives $\rho\sigma_2$ along $u_2$.
+Along $v_3$ the three joints' effects cancel to first order.
+
+\subsection*{Where do these directions come from?}
+Multiplying $J$ by its transpose gives a symmetric matrix in the tip plane,
+\begin{align*}
+ JJ\T&=U\Sigma\underbrace{V\T V}_{I_3}\Sigma\T U\T
+     =U\begin{bmatrix}\sigma_1^2&0\\0&\sigma_2^2\end{bmatrix}U\T.
+\end{align*}
+Reversing the order gives the corresponding matrix for the three joint angles,
+\[
+ J\T J=V\Sigma\T\underbrace{U\T U}_{I_2}\Sigma V\T
+      = V\begin{bmatrix}\sigma_1^2&0&0\\0&\sigma_2^2&0\\0&0&0\end{bmatrix}V\T.
+\]
+These are the spectral decompositions from class. The eigenvectors $u_1,u_2$ of
+$JJ\T$ give the ellipse axes. The eigenvectors $v_1,v_2,v_3$ of $J\T J$ give the
+joint combinations. The zero in the last diagonal entry corresponds to $v_3$.
+
+\newpage
+\section*{How the Ellipse Appears}
+Resolve the turns along the three perpendicular unit vectors in $V$. By Pythagoras,
+\[
+ \Delta\theta=a_1v_1+a_2v_2+a_3v_3,\qquad
+ a_1^2+a_2^2+a_3^2\leq\rho^2.
+\]
+Applying the Jacobian gives $J\Delta\theta=\sigma_1 a_1u_1+\sigma_2 a_2u_2$.
+The third component uses up part of the allowed turn without moving the tip in this
+approximation. The outer edge therefore occurs when $a_3=0$ and $a_1^2+a_2^2=\rho^2$.
+
+Measure the predicted displacement from the current tip along $u_1$ and $u_2$.
+Its coordinates are $X=\sigma_1a_1$ and $Y=\sigma_2a_2$. When both singular values
+are positive, substitution gives
+\[
+ \frac{X^2}{\sigma_1^2}+\frac{Y^2}{\sigma_2^2}=\rho^2
+ \quad\Longrightarrow\quad
+ \boxed{\frac{X^2}{(\rho\sigma_1)^2}+\frac{Y^2}{(\rho\sigma_2)^2}=1.}
+\]
+The ellipse is centred at the tip. Each point inside it or on its edge is a position
+the Jacobian predicts the tip can reach in one small turn. The distance from the
+centre to the edge in any direction tells us how far the tip can move that way.
+
+\subsection*{A bent arm}
+For three unit links at $(0^\circ,90^\circ,0^\circ)$, the tip is at $(1,2)$. Take $\rho=0.1$ radian.
+\[
+ J=\begin{bmatrix}-2&-2&-1\\1&0&0\end{bmatrix},\qquad
+ JJ\T=\begin{bmatrix}9&-2\\-2&1\end{bmatrix}.
+\]
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+  \begin{scope}[scale=1.85]
+    \draw[arm,line width=2.5pt] (0,0)--(1,0)--(1,2);
+    \foreach \pt in {(0,0),(1,0),(1,1)}{\draw[arm,fill=white,thick]\pt circle(2.4pt);}
+    \node[below=4pt] at(0,0){Base};
+    \node[left=4pt] at(1,1.49){Last link};
+    \begin{scope}[shift={(1,2)},rotate=-13.2825]
+      \draw[major,fill=major!20](0,0)ellipse[x radius=.307768cm,y radius=.072654cm];
+    \end{scope}
+    \fill[arm](1,2)circle(1.6pt)node[above=7pt]{Tip $(1,2)$};
+  \end{scope}
+  \draw[black!20](3.8,-.65)--(3.8,4.35);
+  \begin{scope}[shift={(9.1,1.7)}]
+    \node at(0,2.36){Tip enlarged};
+    \draw[arm,line width=2.5pt](0,-2.14)--(0,0);
+    \begin{scope}[rotate=-13.2825]
+      \draw[major,fill=major!15,fill opacity=.92](0,0)ellipse[x radius=4cm,y radius=.94427cm];
+      \draw[major,very thick](-4,0)--(4,0);
+      \draw[minor,very thick](0,-.94427)--(0,.94427);
+    \end{scope}
+    \draw[black!45,dashed](-4.28,0)--(4.28,0);
+    \draw[arm](-2,0)arc(180:166.7175:2);
+    \node[arm,font=\footnotesize] at(-2.56,.24){$13.28^\circ$};
+    \draw[major,->](-2.3,1.75)node[above]{$u_1\quad0.308$}--(-2.15,.51);
+    \draw[minor,->](1.6,1.49)node[above]{$u_2\quad0.073$}--(.217,.92);
+    \fill[arm](0,0)circle(1.6pt);
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+The last link is vertical, yet the major axis slopes down by $13.28^\circ$ from the
+horizontal. All three joints contribute to $JJ\T$. Its eigenvalues $5\pm2\sqrt{5}$
+give semi-axis lengths $0.308$ and $0.073$, so the tip can move about $4.24$ times
+as far along $u_1$ as along $u_2$ for the same combined turn.
+
+\newpage
+\subsection*{A nearly straight arm}
+Take three unit links with relative angles $(0^\circ,5^\circ,5^\circ)$ and
+$\rho=0.1$ radian. Their angles from the horizontal are $0^\circ,5^\circ,10^\circ$.
+\[
+ J\approx\begin{bmatrix}
+ -.26080&-.26080&-.17365\\
+ 2.98100&1.98100&.98481
+ \end{bmatrix},\qquad
+ JJ\T\approx\begin{bmatrix}
+ .16619&-1.46512\\-1.46512&13.78059
+ \end{bmatrix}.
+\]
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+  \begin{scope}[scale=2.6]
+    \draw[black!30,dashed](0,0)--(3.24,0);
+    \draw[arm,line width=2.5pt] (0,0)coordinate(A)--(1,0)coordinate(B)
+      --++(5:1)coordinate(C)--++(10:1)coordinate(P);
+    \foreach \pt in {A,B,C}{\draw[arm,fill=white,thick](\pt)circle(2.4pt);}
+    \node[below=9pt] at(A){Base};
+    \node[below=9pt] at(B){Joint 2};
+    \node[below=9pt] at(C){Joint 3};
+    \begin{scope}[shift={(P)},rotate=96.073]
+      \draw[major,fill=major!20] (0,0)ellipse[x radius=.373316cm,y radius=.010152cm];
+    \end{scope}
+    \fill[arm](P)circle(1.6pt)node[right=4pt]{Tip};
+    \draw[major,->](2.45,.66)node[left]{Motion ellipse}--(2.94,.54);
+  \end{scope}
+  \draw[black!20](9,-1.65)--(9,2.65);
+  \begin{scope}[shift={(11.85,.48)}]
+    \node at(0,2.02){Tip enlarged};
+    \begin{scope}[rotate=96.073]
+      \draw[major,fill=major!15] (0,0) ellipse[x radius=1.67cm,y radius=.04542cm];
+      \draw[major,thick](-1.67,0)--(1.67,0);
+      \draw[minor,very thick](0,-.04542)--(0,.04542);
+      \fill(0,0)circle(.75pt);
+    \end{scope}
+    \draw[major,->](.53,1.12)node[right,align=left]{$u_1$\\$0.373$}--(-.176,1.66);
+    \draw[minor,->](-.55,-.6)node[left,align=right]{$u_2$\\$0.010$}--(-.05,-.005);
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+Taking square roots of the eigenvalues of $JJ\T$ gives $\sigma_1\approx3.733$ and
+$\sigma_2\approx0.102$. For example, the first pair of directions gives
+\[
+ \Delta\theta=0.1v_1\approx(0.0801,0.0535,0.0267)\T
+ \quad\Longrightarrow\quad
+ J\Delta\theta\approx0.373\,\underbrace{(-0.106,0.994)\T}_{u_1\ \text{(rounded)}}.
+\]
+The same combined turn along $v_2$ gives only $0.010$ units along $u_2$.
+The tip can move about $37$ times as far along the nearly vertical axis.
+
+When all three links point right, the first row of $J$ is zero. Then $\sigma_2=0$ and the
+ellipse becomes a vertical line segment. The arm can still bend back towards its
+base, but the initial horizontal rate of motion is zero.
+\endgroup

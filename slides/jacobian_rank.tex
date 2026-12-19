@@ -1,0 +1,22 @@
+% Aditya. Rank cases for the linearized tip displacement.
+\begin{frame}{Three cases for the $2\times 3$ Jacobian}
+\small
+At a fixed pose, which joint changes solve $J\Delta\theta=e$ for a desired tip displacement $e$?
+
+\bigskip
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.21\linewidth}>{\raggedright\arraybackslash}p{.275\linewidth}>{\raggedright\arraybackslash}p{.16\linewidth}>{\raggedright\arraybackslash}p{.23\linewidth}@{}}
+\hline
+\textbf{Rank condition} & \textbf{Pose and motion} & \textbf{Exact solutions} & \textbf{Predicted motion $JJ^+e$} \\
+\hline
+Rank 2 & Bent or nearly straight, any direction & Infinitely many & The full vector $e$ \\
+Rank 1, $e\in\mathrm{Col}(J)$ & Straight arm, perpendicular motion & Infinitely many & The full vector $e$ \\
+Rank 1, $e\notin\mathrm{Col}(J)$ & Straight arm, motion with an axial component & None & Projection of $e$ onto $\mathrm{Col}(J)$ \\
+\hline
+\end{tabular}
+
+\bigskip
+\textbf{Why can a reachable target cause a stall?}
+
+For a fully extended arm and a target directly inward, $J^{T}e=0$. Bending can bring the tip closer, but the inward displacement appears only at second order.
+\end{frame}

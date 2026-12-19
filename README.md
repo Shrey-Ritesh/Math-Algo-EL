@@ -16,7 +16,7 @@ They are compared on iterations to converge, time per step, behaviour near singu
 
 | Member | Area |
 |--------|------|
-| Aditya | Arm model: forward kinematics, Jacobian, workspace, manipulability, animation |
+| Aditya | Forward kinematics and workspace, Jacobian derivation and geometry, rank and singularities, SVD and the manipulability ellipse |
 | Shrey | Jacobian transpose solver, shared IK loop, step-size analysis, timing plots |
 | Suhas | Pseudo-inverse solver, null space, singularity behaviour |
 | Samarth | Damped least squares (fixed and adaptive) |

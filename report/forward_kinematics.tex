@@ -1,0 +1,167 @@
+% Aditya. Include with amsmath, amssymb, tikz and the arrows.meta library.
+\begingroup
+\newcommand{\colv}[2]{\begin{pmatrix}#1\\#2\end{pmatrix}}
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\quarter}{R_{\pi/2}}
+
+
+
+\section{Forward Kinematics}
+
+Consider a planar arm with three links of lengths $L_1,L_2,L_3$. Let $P_0=(0,0)\trans$
+be the base and $P_i$ the end of link $i$. Joint $i$ is at $P_{i-1}$.
+
+We measure $\theta_1$ from the positive $x$-axis and each subsequent angle from
+the direction of the previous link. A counterclockwise turn is positive.
+If $\phi_i$ is the angle that link $i$ makes with the horizontal, then
+\begin{center}
+\begin{minipage}{.47\linewidth}\centering
+\begin{tikzpicture}[>=Stealth,scale=.91]
+  \coordinate (A) at (0,0);
+  \coordinate (B) at (30:2.35);
+  \coordinate (C) at ([shift={(105:1.8)}]B);
+  \coordinate (D) at ([shift={(18:2.5)}]C);
+  \draw[dashed,thin] (A)--++(1.85,0) (B)--++(30:1.45) (C)--++(105:.95);
+  \draw[thick] (A)--node[above left=-1pt]{$L_1$}(B)
+                  --node[left]{$L_2$}(C)--node[below]{$L_3$}(D);
+  \draw[->] (A)++(0:.8) arc(0:30:.8) node[midway,right=1pt]{$\theta_1$};
+  \draw[->] (B)++(30:.58) arc(30:105:.58) node[midway,above right=-1pt]{$\theta_2$};
+  \draw[->] (C)++(105:.55) arc(105:18:.55) node[midway,above right=-1pt]{$\theta_3$};
+  \foreach \p/\i/\side in {A/0/left,B/1/below right,C/2/left,D/3/right}
+    \fill (\p) circle(1.6pt) node[\side]{$P_{\i}$};
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{.47\linewidth}
+\begin{align*}
+  \phi_1 &= \theta_1,\\
+  \phi_2 &= \phi_1+\theta_2=\theta_1+\theta_2,\\
+  \phi_3 &= \phi_2+\theta_3=\theta_1+\theta_2+\theta_3.
+\end{align*}
+The dashed lines show where each turn starts. In this figure $\theta_3$ is negative.
+\end{minipage}
+\end{center}
+
+The horizontal and vertical components of link $i$ are $L_i\cos\phi_i$ and $L_i\sin\phi_i$.
+Adding them to the coordinates of the previous joint gives
+\[
+ P_1=L_1\colv{\cos\phi_1}{\sin\phi_1},\qquad
+ P_2=P_1+L_2\colv{\cos\phi_2}{\sin\phi_2},\qquad
+ P_3=P_2+L_3\colv{\cos\phi_3}{\sin\phi_3}.
+\]
+Substituting for $\phi_1,\phi_2,\phi_3$, the coordinates of the tip $p=P_3$ are
+\begin{align*}
+ x &= L_1\cos\theta_1+L_2\cos(\theta_1+\theta_2)+L_3\cos(\theta_1+\theta_2+\theta_3),\\
+ y &= L_1\sin\theta_1+L_2\sin(\theta_1+\theta_2)+L_3\sin(\theta_1+\theta_2+\theta_3).
+\end{align*}
+For an arm with $n$ links, the same addition gives
+\[
+ \boxed{p=P_n=f(\theta)=\sum_{i=1}^n L_i\colv{\cos\phi_i}{\sin\phi_i}}
+ \qquad\text{where}\qquad \phi_i=\sum_{k=1}^i\theta_k.
+\]
+
+\subsection*{Range of the Arm}
+Let $S=\sum_{i=1}^n L_i$ and $M=\max_i L_i$. Assume all joints can turn freely
+and the links can overlap. The greatest distance from the base is $S$, attained when all links point in the same direction.
+
+The other links can cancel at most $S-M$ of the longest link. If $M>S-M$,
+folding them back gives a minimum distance of $M-(S-M)=2M-S$.
+Otherwise the links can form a closed polygon, possibly flattened, and the tip can touch the base.
+The distance varies continuously between these extremes. Turning the base gives every direction.
+Hence a target $t$ is reachable if and only if
+\[
+ \boxed{\max(0,2M-S)\leq \lVert t\rVert\leq S.}
+\]
+\begin{center}
+\begin{tikzpicture}[scale=.235,>=Stealth]
+ \filldraw[fill=black!13] (0,0)circle(3);
+ \fill (0,0)circle(.15);
+ \draw[->] (0,0)--(3,0)node[midway,above]{$3$};
+ \node[align=left,anchor=west] at (4,0) {$L=(1,1,1)$\\[3pt]$0\leq\lVert t\rVert\leq3$};
+ \path[fill=black!13,draw,even odd rule] (31,0)circle(5) (31,0)circle(1);
+ \fill (31,0)circle(.15);
+ \draw[->] (31,0)--(36,0)node[pos=.65,above]{$5$};
+ \draw[thin] (30,0)--(28,1.8)node[left]{$1$};
+ \node[align=left,anchor=west] at (37,0) {$L=(3,1,1)$\\[3pt]$1\leq\lVert t\rVert\leq5$};
+\end{tikzpicture}
+\end{center}
+Three unit links close to form an equilateral triangle. With lengths $3,1,1$, the two shorter links together fall one unit short of the base.
+
+\newpage
+\section*{The Jacobian}
+\small
+For fixed lengths, $x$ and $y$ are functions of the joint angles. Taking their total
+differentials, with angles in radians, gives
+\begin{align*}
+ dx &= \frac{\partial x}{\partial\theta_1}d\theta_1+
+       \frac{\partial x}{\partial\theta_2}d\theta_2+
+       \frac{\partial x}{\partial\theta_3}d\theta_3,\\
+ dy &= \frac{\partial y}{\partial\theta_1}d\theta_1+
+       \frac{\partial y}{\partial\theta_2}d\theta_2+
+       \frac{\partial y}{\partial\theta_3}d\theta_3.
+\end{align*}
+Collecting the coefficients of each $d\theta_j$ in column $J_j$,
+\[
+ \begin{bmatrix}dx\\dy\end{bmatrix}
+ =\underbrace{\begin{bmatrix}
+ \dfrac{\partial x}{\partial\theta_1}&\dfrac{\partial x}{\partial\theta_2}&\dfrac{\partial x}{\partial\theta_3}\\[7pt]
+ \dfrac{\partial y}{\partial\theta_1}&\dfrac{\partial y}{\partial\theta_2}&\dfrac{\partial y}{\partial\theta_3}
+ \end{bmatrix}}_{J=[\,J_1\;\;J_2\;\;J_3\,]}
+ \begin{bmatrix}d\theta_1\\d\theta_2\\d\theta_3\end{bmatrix}.
+ \qquad
+ dp=J\,d\theta,\qquad \Delta p\approx J\,\Delta\theta.
+\]
+The last expression predicts the change in the tip position for small, finite turns.
+
+Write $s_1=\sin\theta_1$, $s_{12}=\sin(\theta_1+\theta_2)$ and
+$s_{123}=\sin(\theta_1+\theta_2+\theta_3)$, and use $c$ in the same way for cosine.
+For example, $\theta_2$ occurs in $\phi_2$ and $\phi_3$, so
+\[
+ \frac{\partial x}{\partial\theta_2}=-L_2s_{12}-L_3s_{123},\qquad
+ \frac{\partial y}{\partial\theta_2}=L_2c_{12}+L_3c_{123}.
+\]
+Differentiating with respect to all three angles gives
+\[
+ J=\begin{bmatrix}
+ -L_1s_1-L_2s_{12}-L_3s_{123}&-L_2s_{12}-L_3s_{123}&-L_3s_{123}\\
+  L_1c_1+L_2c_{12}+L_3c_{123}& L_2c_{12}+L_3c_{123}& L_3c_{123}
+ \end{bmatrix}.
+\]
+For $n$ links, $\theta_j$ occurs once in each $\phi_i$ with $i\geq j$. By the chain rule,
+\[
+ \frac{\partial\phi_i}{\partial\theta_j}=
+ \begin{cases}0,&i<j,\\1,&i\geq j,\end{cases}
+ \qquad
+ \boxed{J_j=\frac{\partial p}{\partial\theta_j}
+ =\sum_{i=j}^n L_i\colv{-\sin\phi_i}{\cos\phi_i}},
+ \qquad J\in\mathbb R^{2\times n}.
+\]
+
+\subsection*{Geometric Interpretation}
+If only joint $j$ turns, the tip traces a circle about $P_{j-1}$. Subtracting the pivot
+from the tip cancels all the links before joint $j$. Rotating the remaining vector
+counterclockwise through $90^\circ$ gives exactly the column derived above.
+\[
+ p-P_{j-1}=\sum_{i=j}^n L_i\colv{\cos\phi_i}{\sin\phi_i},
+ \qquad
+ \boxed{J_j=\underbrace{\begin{bmatrix}0&-1\\1&0\end{bmatrix}}_{\quarter}
+ (p-P_{j-1})}.
+\]
+For three unit links with $\theta=(0,\pi/2,0)\trans$, the tip is $p=(1,2)\trans$.
+The filled dot marks the joint being turned. The arrows show the three derivatives at the same scale.
+\begin{center}
+\begin{tikzpicture}[scale=.78,>=Stealth]
+ \foreach \offset/\j/\px/\py/\dx/\dy in {0/1/0/0/-2/1,6.1/2/1/0/-2/0,12.2/3/1/1/-1/0}{
+  \begin{scope}[shift={(\offset,0)}]
+   \draw[thick] (0,0)--(1,0)--(1,2);
+   \draw[densely dashed] (\px,\py)--(1,2);
+   \foreach \x/\y in {0/0,1/0,1/1,1/2}{\draw[fill=white](\x,\y)circle(.085);}
+   \fill (\px,\py)circle(.09);
+   \draw[->,very thick] (1,2)--++({.78*\dx},{.78*\dy});
+   \node[below]at(.35,-.13){$J_{\j}=(\dx,\dy)\trans$};
+  \end{scope}}
+\end{tikzpicture}
+\end{center}
+Thus $J=\left[\begin{smallmatrix}-2&-2&-1\\1&0&0\end{smallmatrix}\right]$.
+Here $\lVert J_1\rVert=\sqrt5$, $\lVert J_2\rVert=2$ and $\lVert J_3\rVert=1$.
+For equal small turns, the joint farthest from the tip moves it the most.
+\endgroup
