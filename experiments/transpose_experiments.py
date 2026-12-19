@@ -26,7 +26,7 @@ def transpose_step(J, e, alpha=0.05):
 print("Solver Timing vs Link Count (Jacobian transpose):")
 
 rng = np.random.default_rng(42)
-link_counts = [3, 10, 30, 100, 300]
+link_counts = [3, 10, 30, 100, 300, 1_000, 3_000, 10_000, 30_000, 100_000]
 repeats = 1000
 timing_rows = []
 avg_times = []
