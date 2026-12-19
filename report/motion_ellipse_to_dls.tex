@@ -1,0 +1,139 @@
+% Aditya. Include after motion_ellipse with amsmath, amssymb, tikz and arrows.meta.
+\clearpage
+\begingroup
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\definecolor{major}{HTML}{007765}
+\definecolor{minor}{HTML}{B74417}
+\definecolor{arm}{HTML}{1E3655}
+\raggedbottom
+
+\section{From the Motion Ellipse to Damped Least Squares}
+How close can the tip get to a target in one step if the combined joint turn cannot
+exceed $\rho$? We answer this question in the linear model $\Delta p\approx J\Delta\theta$.
+
+\subsection*{The achievable region}
+At a pose with $\sigma_1\geq\sigma_2>0$, write the desired displacement as
+$e=t-p=X_eu_1+Y_eu_2$. Since $Jv_3=0$, setting $a_3=0$ leaves the predicted
+motion unchanged and saves the entire turn budget for $v_1$ and $v_2$.
+\[
+ \Delta\theta=a_1v_1+a_2v_2,\qquad
+ J\Delta\theta=\underbrace{\sigma_1a_1}_{X}u_1+
+               \underbrace{\sigma_2a_2}_{Y}u_2.
+\]
+The orthonormality of $v_1,v_2$ gives
+\[
+ a_1^2+a_2^2\leq\rho^2
+ \quad\Longleftrightarrow\quad
+ \boxed{\frac{X^2}{(\rho\sigma_1)^2}+\frac{Y^2}{(\rho\sigma_2)^2}\leq1.}
+\]
+\noindent\begin{minipage}{.54\linewidth}\centering
+\begin{tikzpicture}[scale=.94,>=Stealth,font=\small]
+\coordinate (O) at (0,0);
+\coordinate (Q) at (2.4,.72);
+\coordinate (T) at (3.2,2.22);
+\pgfmathsetmacro{\ratio}{1/sqrt((3.2/3)^2+(2.22/1.2)^2)}
+\coordinate (P) at ({3.2*\ratio},{2.22*\ratio});
+\draw[major,thick,fill=major!7] (O) ellipse (3 and 1.2);
+\draw[->,black!45](-3.22,0)--(3.65,0)node[right]{$X$};
+\draw[->,black!45](0,-1.36)--(0,1.95)node[above]{$Y$};
+\draw[arm,densely dashed,thick](O)--(T);
+\begin{scope}[shift={(Q)},rotate=-28.07249]
+\draw[black!65](-.86,0)--(1.04,0);
+\draw[black!75](.16,0)--(.16,.16)--(0,.16);
+\end{scope}
+\draw[minor,very thick](Q)--(T);
+\fill[arm](O)circle(1.5pt)node[below left]{$O$};
+\fill[arm](P)circle(1.8pt)node[above left=-1pt]{$P$};
+\fill[minor](Q)circle(1.8pt)node[below left=-1pt]{$Q$};
+\fill[arm](T)circle(1.8pt)node[above]{$T=(X_e,Y_e)$};
+\end{tikzpicture}
+
+\end{minipage}\hfill
+\begin{minipage}{.44\linewidth}
+The current tip is at $O$. For a desired point $T$ outside the ellipse, scaling down
+the pseudoinverse step gives the point $P$ on $OT$.
+
+\medskip
+The closest point $Q$ generally lies elsewhere. The segment $QT$ is perpendicular
+to the tangent at $Q$.
+\end{minipage}
+
+\subsection*{Minimising the distance to the target}
+Since $u_1,u_2$ are orthonormal, the squared distance is
+\[
+ (X-X_e)^2+(Y-Y_e)^2=(\sigma_1a_1-X_e)^2+(\sigma_2a_2-Y_e)^2.
+\]
+For an exterior target, the closest point lies on the boundary, so $a_1^2+a_2^2=\rho^2$.
+Introducing a Lagrange multiplier $\mu$ gives
+\[
+ \mathcal L=(\sigma_1a_1-X_e)^2+(\sigma_2a_2-Y_e)^2
+       +\mu(a_1^2+a_2^2-\rho^2).
+\]
+Differentiating with respect to $a_1$,
+\begin{align*}
+ \frac{\partial\mathcal L}{\partial a_1}
+ &=2\sigma_1(\sigma_1a_1-X_e)+2\mu a_1=0,\\
+ (\sigma_1^2+\mu)a_1&=\sigma_1X_e.
+\end{align*}
+Repeating the same step for $a_2$ gives the two coefficients
+\[
+ \boxed{a_1=\frac{\sigma_1X_e}{\sigma_1^2+\mu},\qquad
+        a_2=\frac{\sigma_2Y_e}{\sigma_2^2+\mu}.}
+\]
+
+\newpage
+\section*{The Damped Least-Squares Update}
+Substituting the two coefficients into $\Delta\theta=a_1v_1+a_2v_2$ gives
+\[
+ \Delta\theta=\frac{\sigma_1 X_e}{\sigma_1^2+\mu}v_1+
+              \frac{\sigma_2 Y_e}{\sigma_2^2+\mu}v_2.
+\]
+For a target outside the ellipse, the multiplier is positive. Writing $\mu=\lambda^2$ gives
+\[
+ \boxed{\Delta\theta=\frac{\sigma_1 X_e}{\sigma_1^2+\lambda^2}v_1+
+              \frac{\sigma_2 Y_e}{\sigma_2^2+\lambda^2}v_2.}
+\]
+
+\subsection*{Writing the update in matrix form}
+The principal directions satisfy $JJ\T u_i=\sigma_i^2u_i$. Adding $\lambda^2 I_2$
+shifts both eigenvalues by $\lambda^2$ and leaves the eigenvectors unchanged.
+\[
+ (JJ\T+\lambda^2I_2)u_i=(\sigma_i^2+\lambda^2)u_i.
+\]
+Resolving $e$ along these directions and applying the inverse gives
+\[
+ (JJ\T+\lambda^2 I_2)^{-1}e=
+ \frac{X_e}{\sigma_1^2+\lambda^2}u_1+
+ \frac{Y_e}{\sigma_2^2+\lambda^2}u_2.
+\]
+Multiplying by $J\T$ takes us back to joint space. Since $J\T u_i=\sigma_i v_i$,
+we recover exactly the two coefficients above. Hence
+\[
+ \boxed{\Delta\theta=J\T(JJ\T+\lambda^2 I_2)^{-1}e.}
+\]
+
+\subsection*{How does the turn budget determine the damping?}
+For an exterior target, choose $\lambda>0$ so that $Q$ lies on the ellipse. Substituting
+the coefficients into $a_1^2+a_2^2=\rho^2$ gives
+\[
+ \left(\frac{\sigma_1X_e}{\sigma_1^2+\lambda^2}\right)^2+
+ \left(\frac{\sigma_2Y_e}{\sigma_2^2+\lambda^2}\right)^2=\rho^2.
+\]
+At $\lambda=0$ the left side exceeds $\rho^2$. It decreases continuously to zero as
+$\lambda$ increases, so exactly one positive value gives the required turn.
+
+\medskip
+With fixed damping, we choose $\lambda$ in advance. The same update minimises
+$\norm{J\Delta\theta-e}^2+\lambda^2\norm{\Delta\theta}^2$, but the resulting turn
+can be larger or smaller than a prescribed $\rho$.
+
+\subsection*{What if the target lies inside the ellipse?}
+For a target inside or on the ellipse, the minimum-norm exact step already fits the
+budget. Taking $\mu=0$ gives the pseudoinverse solution
+\[
+ \boxed{\Delta\theta=\frac{X_e}{\sigma_1}v_1+\frac{Y_e}{\sigma_2}v_2=J^+e.}
+\]
+At full extension $\sigma_2=0$, so the ellipse becomes a line segment. Positive damping
+keeps the inverse well defined, but the missing direction still contributes no motion.
+\endgroup

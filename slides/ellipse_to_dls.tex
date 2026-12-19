@@ -1,0 +1,59 @@
+% Aditya. Uses the local colours and macros in arm_kinematics.tex.
+\colorlet{major}{sea}\colorlet{minor}{rust}\colorlet{arm}{ink}
+
+\begin{frame}{From the motion ellipse to damped least squares}
+\small
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\begin{columns}[T,onlytextwidth]
+\column{.44\linewidth}
+\topic{Which point is closest to the target?}
+\[
+\frac{X^2}{(\rho\sigma_1)^2}+\frac{Y^2}{(\rho\sigma_2)^2}\leq1
+\]
+\centering
+\begin{tikzpicture}[scale=.70,>=Stealth,font=\small]
+\coordinate (O) at (0,0);
+\coordinate (Q) at (2.4,.72);
+\coordinate (T) at (3.2,2.22);
+\pgfmathsetmacro{\ratio}{1/sqrt((3.2/3)^2+(2.22/1.2)^2)}
+\coordinate (P) at ({3.2*\ratio},{2.22*\ratio});
+\draw[major,thick,fill=major!7] (O) ellipse (3 and 1.2);
+\draw[->,black!45](-3.22,0)--(3.65,0)node[right]{$X$};
+\draw[->,black!45](0,-1.36)--(0,1.95)node[above]{$Y$};
+\draw[arm,densely dashed,thick](O)--(T);
+\begin{scope}[shift={(Q)},rotate=-28.07249]
+\draw[black!65](-.86,0)--(1.04,0);
+\draw[black!75](.16,0)--(.16,.16)--(0,.16);
+\end{scope}
+\draw[minor,very thick](Q)--(T);
+\fill[arm](O)circle(1.5pt)node[below left]{$O$};
+\fill[arm](P)circle(1.8pt)node[above left=-1pt]{$P$};
+\fill[minor](Q)circle(1.8pt)node[below left=-1pt]{$Q$};
+\fill[arm](T)circle(1.8pt)node[above]{$T=(X_e,Y_e)$};
+\end{tikzpicture}
+
+\par\smallskip
+\raggedright\small
+Clipping gives $P$. The nearest point is $Q$, where $QT$ is normal to the ellipse.
+\column{.535\linewidth}
+\topic{Minimise the squared distance}\\[4pt]
+For an exterior target, $a_1^2+a_2^2=\rho^2$. With $X=\sigma_1a_1$ and $Y=\sigma_2a_2$,
+\[
+\begin{aligned}
+\mathcal L&=(\sigma_1a_1-X_e)^2+(\sigma_2a_2-Y_e)^2\\
+&\quad+\mu(a_1^2+a_2^2-\rho^2).
+\end{aligned}
+\]
+Setting both partial derivatives to zero gives
+\[
+a_1=\frac{\sigma_1 X_e}{\sigma_1^2+\mu},\qquad
+a_2=\frac{\sigma_2 Y_e}{\sigma_2^2+\mu}.
+\]
+Write $\mu=\lambda^2$ and use $\Delta\theta=a_1v_1+a_2v_2$.
+\[\boxed{\Delta\theta=J\T(JJ\T+\lambda^2 I_2)^{-1}e}\]
+\end{columns}
+
+\medskip
+\textbf{Outside the ellipse,} choose $\lambda>0$ so that $\norm{\Delta\theta}=\rho$ to reach $Q$.\\[3pt]
+\textbf{Inside or on the ellipse,} $\mu=0$ gives the pseudoinverse step $\Delta\theta=J^+e$ for rank two.
+\end{frame}
