@@ -4,6 +4,7 @@ from matplotlib.widgets import Button, RadioButtons, Slider
 
 from ik.arm import fk, jacobian
 from ik.transpose import solve_transpose
+from ik.pseudoinverse import solve_pseudoinverse
 
 LENGTHS = np.array([1.5, 1.2, 0.9])
 REACH = LENGTHS.sum()
@@ -13,7 +14,7 @@ START = np.array([0.3, 0.8, 0.6])  # starting pose, radians
 # one per iteration. Add the team's solvers here as they are written, e.g.
 #   from ik.transpose import solve_transpose
 #   SOLVERS["Jacobian transpose"] = solve_transpose
-SOLVERS = {"Jacobian Transpose" : solve_transpose}
+SOLVERS = {"Jacobian Transpose" : solve_transpose, "Pseudoinverse" : solve_pseudoinverse}
 
 
 def joint_positions(theta, lengths):

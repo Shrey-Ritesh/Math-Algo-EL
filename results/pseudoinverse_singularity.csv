@@ -1,0 +1,4 @@
+Pose,Smallest Singular Value (sigma_min),Joint Turn Norm (||delta_theta||),Actual Tip Position,Remaining Error
+Bent arm,3.208129e-01,0.3507,"(2.867, 0.581)",0.0214
+Nearly straight arm,4.629076e-03,21.6796,"(-0.919, 0.748)",4.0689
+Fully straight arm,0.000000e+00,0.0267,"(2.998, 0.100)",0.1018
