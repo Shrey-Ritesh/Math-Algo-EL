@@ -1,0 +1,128 @@
+% Experiments: data, sizes, metrics, and seeds.
+% Needs: \usepackage{amsmath, amssymb, booktabs}
+
+\section{Experiments}
+
+All experiments run on the simulated planar robot arm implemented in
+\texttt{ik/arm.py}, with no external dataset required. Every solver is tested
+on the same targets, starting poses, and stopping rules so the comparison is
+fair.
+
+\paragraph{Data.}
+We use four sets of test inputs across the scripts in \texttt{experiments/}:
+\begin{enumerate}
+  \item \textbf{Random reachable targets} (\texttt{experiments/compare\_methods.py}):
+        For a 3-link arm with link lengths $[1.5,\; 1.2,\; 0.9]$ (maximum reach
+        $L = 3.6$), we generate $N = 100$ targets by applying forward
+        kinematics \texttt{fk} to random joint angles in $[-\pi, \pi]^3$, so
+        every target is guaranteed to be reachable. Each target is paired with
+        a random starting pose in $[-\pi, \pi]^3$, and all three solvers run on
+        the exact same 100 pairs.
+  \item \textbf{Stress-test cases} (\texttt{experiments/stress\_tests.py}):
+        Using the same arm ($[1.5,\; 1.2,\; 0.9]$, reach $L = 3.6$) and a
+        default bent start pose $\theta_{\mathrm{bent}} = [0.3,\; 0.8,\; 0.6]$,
+        all three solvers are evaluated on five difficult cases:
+
+        \begin{center}
+        \small
+        \begin{tabular}{lll}
+        \toprule
+        Case & Start pose $\theta_0$ (rad) & Target $t$ \\
+        \midrule
+        Straight start, target along arm & $[0.0,\; 0.0,\; 0.0]$    & $[2.0,\; 0.0]$ \\
+        Nearly straight start            & $[0.0,\; 0.01,\; -0.01]$ & $[2.0,\; 0.0]$ \\
+        Target at full reach             & $[0.3,\; 0.8,\; 0.6]$    & $[3.6,\; 0.0]$ \\
+        Target out of reach              & $[0.3,\; 0.8,\; 0.6]$    & $[5.0,\; 0.0]$ \\
+        Target near the base             & $[0.3,\; 0.8,\; 0.6]$    & $[0.2,\; 0.1]$ \\
+        \bottomrule
+        \end{tabular}
+        \end{center}
+  \item \textbf{Single-step singularity study}
+        (\texttt{experiments/pseudoinverse\_experiments.py}):
+        On a unit-length 3-link arm $[1.0,\; 1.0,\; 1.0]$, we apply a single
+        pseudoinverse step for desired tip movement $e = [0.1,\; 0.1]$ at three
+        poses: bent $[0.5,\; -0.8,\; 0.6]$, nearly straight
+        $[0.0,\; 0.01,\; -0.01]$, and fully straight $[0.0,\; 0.0,\; 0.0]$.
+        The same script also verifies the null-space property on the starting
+        Jacobian $J = \begin{bmatrix} -2 & -2 & -1 \\ 1 & 0 & 0 \end{bmatrix}$
+        (three unit links pointing right, up, and up) with $e = [1.0,\; -0.5]$.
+  \item \textbf{Synthetic $n$-link Jacobians for timing}
+        (\texttt{transpose\_experiments.py},
+        \texttt{pseudoinverse\_experiments.py},
+        \texttt{damped\_least\_squares\_experiments.py}):
+        For each link count $n$, we sample random angles in $[-\pi, \pi]^n$
+        with unit link lengths $\mathbf{1}_n$ and precompute the $2 \times n$
+        Jacobian $J$ and error $e = [0.1,\; -0.1]$ before starting the timer.
+\end{enumerate}
+
+\paragraph{Problem sizes and solver settings.}
+For all 3-link iterative solves, every method uses the same stopping criteria:
+stop when the tip error satisfies $\lVert t - f(\theta) \rVert_2 < 10^{-3}$
+(or $\le 10^{-3}$), with a cap of $500$ iterations. The solver parameters are:
+\begin{itemize}
+  \item \textbf{Jacobian transpose} (\texttt{ik/transpose.py}): step size $\alpha = 0.05$.
+  \item \textbf{Pseudo-inverse} (\texttt{ik/pseudoinverse.py}): SVD cutoff
+        $\mathrm{tol} = 10^{-10}$, step size $1.0$.
+  \item \textbf{Damped least squares} (\texttt{ik/damped\_least\_squares.py}):
+        damping $\lambda = 0.1$, step size $1.0$.
+\end{itemize}
+
+For complexity timing, each solver update is timed using
+\texttt{time.perf\_counter()} after warm-up calls, with $J$ precomputed outside
+the timed loop so only the update step is measured:
+\begin{itemize}
+  \item \textbf{Jacobian transpose and pseudo-inverse:} five link counts
+        $n \in \{3, 10, 30, 100, 300\}$, averaged over $1{,}000$ repeats per
+        size (1 warm-up call).
+  \item \textbf{Damped least squares:} the same five sizes plus extended sizes
+        up to $10^6$ ($n \in \{3, 10, 30, 100, 300, 10^3, 3{\times}10^3, 10^4,
+        3{\times}10^4, 10^5, 3{\times}10^5, 10^6\}$), using $20$ warm-up calls
+        and taking the median across $5$ timed batches (with scaled repeat
+        counts between $20$ and $10{,}000$) to expose the asymptotic $O(n)$
+        slope beyond small-$n$ Python/NumPy call overhead.
+\end{itemize}
+
+\paragraph{Metrics.}
+Each experiment records metrics tailored to accuracy, stability, and speed:
+\begin{itemize}
+  \item \textbf{Random-target comparison} (\texttt{results/comparison.csv}):
+        convergence success rate (\%), mean iterations over converged runs
+        (so failed 500-iteration runs do not skew the average), mean final tip
+        error $\lVert t - f(\theta) \rVert_2$, and mean wall-clock time per
+        step ($\mu$s).
+  \item \textbf{Stress tests} (\texttt{results/stress.csv}):
+        convergence flag, iterations taken, final tip error, and largest
+        single-step joint turn $\max_k \lVert \theta_{k+1} - \theta_k \rVert_2$
+        to flag numerical blow-ups near singularities.
+  \item \textbf{Singularity study}
+        (\texttt{results/pseudoinverse\_singularity.csv}):
+        smallest singular value $\sigma_{\min}$, requested joint turn norm
+        $\lVert \Delta\theta \rVert_2$, actual tip position after one step
+        $f(\theta + \Delta\theta)$, and remaining tip error.
+  \item \textbf{Timing and scaling} (\texttt{results/*\_timings.csv},
+        \texttt{results/timing\_loglog.png} via \texttt{experiments/plot\_timings.py}):
+        average time per update ($\mu$s and s) plotted against $n$ on
+        log--log axes, with a straight-line fit (\texttt{np.polyfit}) whose
+        slope is compared against the theoretical $O(n)$ slope of $1.00$.
+\end{itemize}
+
+\paragraph{Seeds and reproducibility.}
+All random inputs are generated with NumPy's explicit
+\texttt{np.random.default\_rng} using fixed seeds, so every table, plot, and
+test is repeatable:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+Script / test & Seed & Random data generated \\
+\midrule
+\texttt{experiments/compare\_methods.py}                    & $0$  & 100 reachable targets and 100 start poses \\
+\texttt{tests/test\_arm.py}                                 & $0$  & 5 random poses for finite-difference Jacobian check \\
+\texttt{experiments/transpose\_experiments.py}              & $42$ & Random $n$-link poses for timing ($n = 3$--$300$) \\
+\texttt{experiments/pseudoinverse\_experiments.py}          & $42$ & Random $n$-link poses for timing ($n = 3$--$300$) \\
+\texttt{experiments/damped\_least\_squares\_experiments.py} & $42$ & Random $n$-link poses for timing ($n = 3$--$10^6$) \\
+\texttt{tests/test\_pseudoinverse.py}                       & $42$ & Random $2 \times 3$ Jacobian for \texttt{pinv} check \\
+\bottomrule
+\end{tabular}
+\end{center}
