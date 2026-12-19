@@ -10,7 +10,7 @@ import numpy as np
 from ik.arm import fk
 from ik.transpose import solve_transpose
 from ik.pseudoinverse import solve_pseudoinverse
-# from ik.dls import solve_dls            # add when Samarth's solver is in
+from ik.damped_least_squares import solve_damped_least_squares
 
 LENGTHS = np.array([1.5, 1.2, 0.9])
 TOL = 1e-3
@@ -18,7 +18,7 @@ TOL = 1e-3
 SOLVERS = {
     "Jacobian transpose": solve_transpose,
     "Pseudo-inverse": solve_pseudoinverse,
-    # "Damped least squares": solve_dls,
+    "Damped least squares": solve_damped_least_squares,
 }
 
 L = LENGTHS.sum()                    # full reach = 3.6

@@ -5,6 +5,7 @@ from matplotlib.widgets import Button, RadioButtons, Slider
 from ik.arm import fk, jacobian
 from ik.transpose import solve_transpose
 from ik.pseudoinverse import solve_pseudoinverse
+from ik.damped_least_squares import solve_damped_least_squares
 
 LENGTHS = np.array([1.5, 1.2, 0.9])
 REACH = LENGTHS.sum()
@@ -14,7 +15,8 @@ START = np.array([0.3, 0.8, 0.6])  # starting pose, radians
 # one per iteration. Add the team's solvers here as they are written, e.g.
 #   from ik.transpose import solve_transpose
 #   SOLVERS["Jacobian transpose"] = solve_transpose
-SOLVERS = {"Jacobian Transpose" : solve_transpose, "Pseudoinverse" : solve_pseudoinverse}
+SOLVERS = {"Jacobian Transpose" : solve_transpose, "Pseudoinverse" : solve_pseudoinverse,
+           "Damped Least Squares" : solve_damped_least_squares}
 
 
 def joint_positions(theta, lengths):
@@ -50,6 +52,8 @@ lam_slider = Slider(fig.add_axes([0.15, 0.16, 0.45, 0.03]), "Damping λ", 0.0, 1
 btn_run = Button(fig.add_axes([0.70, 0.58, 0.27, 0.06]), "Run")
 btn_reset = Button(fig.add_axes([0.70, 0.50, 0.27, 0.06]), "Reset pose")
 btn_far = Button(fig.add_axes([0.70, 0.42, 0.27, 0.06]), "Target out of reach")
+btn_straight = Button(fig.add_axes([0.70, 0.34, 0.27, 0.06]), "Straight arm")
+btn_near = Button(fig.add_axes([0.70, 0.26, 0.27, 0.06]), "Nearly straight arm")
 
 
 # ---- drawing ----
@@ -93,6 +97,10 @@ def on_run(event):
         stats.set_text("No solver yet: add one to SOLVERS at the top of dashboard.py")
         fig.canvas.draw_idle()
         return
+    if solver is solve_damped_least_squares and lam_slider.val <= 0:
+        stats.set_text("Damped least squares needs λ > 0: move the λ slider up")
+        fig.canvas.draw_idle()
+        return
     history = [state["theta"]] + list(solver(state["theta"], state["target"], LENGTHS, lam_slider.val))
     turns = [0.0] + [np.max(np.abs(history[k] - history[k - 1])) for k in range(1, len(history))]
     state.update(history=history, turns=turns, frame=0)
@@ -110,6 +118,22 @@ def on_far(event):
     draw(state["theta"])
 
 
+def set_pose(theta):
+    # straight or nearly straight start, target (2, 0) inward along the arm (same as the stress tests)
+    timer.stop()
+    state["theta"] = np.array(theta, dtype=float)
+    state["target"] = np.array([2.0, 0.0])
+    draw(state["theta"])
+
+
+def on_straight(event):
+    set_pose([0.0, 0.0, 0.0])
+
+
+def on_near(event):
+    set_pose([0.0, 0.01, -0.01])
+
+
 def on_click(event):
     if event.inaxes is ax and event.xdata is not None:
         state["target"] = np.array([event.xdata, event.ydata])
@@ -119,6 +143,8 @@ def on_click(event):
 btn_run.on_clicked(on_run)
 btn_reset.on_clicked(on_reset)
 btn_far.on_clicked(on_far)
+btn_straight.on_clicked(on_straight)
+btn_near.on_clicked(on_near)
 fig.canvas.mpl_connect("button_press_event", on_click)
 
 draw(state["theta"])

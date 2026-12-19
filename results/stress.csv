@@ -1,0 +1,16 @@
+Case,Method,Converged,Iterations,Final error,Largest step
+"Straight start, target along arm",Jacobian transpose,False,500,1.600e+00,0.000
+"Straight start, target along arm",Pseudo-inverse,False,500,1.600e+00,0.000
+"Straight start, target along arm",Damped least squares,False,500,1.600e+00,0.000
+Nearly straight start,Jacobian transpose,True,250,9.451e-04,0.045
+Nearly straight start,Pseudo-inverse,True,6,1.262e-04,288.985
+Nearly straight start,Damped least squares,True,6,1.700e-05,3.781
+Target at full reach,Jacobian transpose,False,500,2.154e-02,0.491
+Target at full reach,Pseudo-inverse,True,7,3.177e-04,1.589
+Target at full reach,Damped least squares,True,12,8.778e-04,1.574
+Target out of reach,Jacobian transpose,False,500,1.400e+00,0.712
+Target out of reach,Pseudo-inverse,False,500,2.270e+00,31.725
+Target out of reach,Damped least squares,False,500,2.103e+00,21.003
+Target near the base,Jacobian transpose,True,182,9.838e-04,0.155
+Target near the base,Pseudo-inverse,True,5,5.597e-05,3.095
+Target near the base,Damped least squares,True,5,2.462e-04,3.058
