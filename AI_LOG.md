@@ -22,3 +22,4 @@ Required by the brief's AI-tool policy: one row per AI use, submitted at Review 
 | 2026-12-17 | Shrey | Claude | Suggested a Matplotlib dashboard (arm drawing, solver selector, λ slider, readouts) that calls the team's solvers, and explained it line by line | dashboard.py, read, tested and understood by me |
 | 2026-12-17 | Shrey | Claude | Explained what np.linalg is, which of its functions the project uses, and why @ is used for matrix multiplication | Understanding only |
 | 2026-12-17 | Shrey | Claude | Suggested code for the Jacobian transpose solver implementing my derived update θ ← θ + αJᵀe, and explained it line by line | ik/transpose.py, typed, tested and understood by me |
+| 2026-12-19 | Shrey | Claude | Converted my handwritten derivations (forward kinematics, Jacobian, ∇E, update rule) into LaTeX | report/derivation_jt.tex; LaTeX formatting and the requested fixes only, content mine |

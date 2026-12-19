@@ -9,7 +9,7 @@ venv/
 # macOS
 .DS_Store
 
-# LaTeX build files (keep .tex and final .pdf)
+# LaTeX build files and PDFs (keep .tex)
 *.aux
 *.log
 *.out
@@ -26,3 +26,4 @@ venv/
 # Editors
 .vscode/
 .idea/
+*.pdf
