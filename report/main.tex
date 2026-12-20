@@ -21,9 +21,23 @@ AI255TBC \quad Mathematical Algorithms for AI \quad Topic 13
 \input{problem_statement}
 \clearpage
 \section{Derivations}
-\textbf{Unit IV.} We use partial derivatives to construct the Jacobian,
-orthogonal projections and the singular value decomposition to describe
-tip motion, and gradients and constrained least squares to derive joint updates.
+Topic 13 is listed under Unit IV. The derivations also draw on Units I, II and V.
+
+\textbf{Unit I (Matrix Computations).} The null space of $J$ explains why different joint
+turns can produce the same tip motion. We use the SVD to construct the pseudoinverse
+and the eigenvectors of $JJ^\top$ to find the axes of the motion ellipse.
+
+\textbf{Unit II (Dimensionality Reduction Techniques).} We use orthonormal bases
+to resolve joint turns and tip displacements into perpendicular components.
+This lets us write the squared turn as $\|\Delta\theta\|_2^2=a_1^2+a_2^2+a_3^2$.
+
+\textbf{Unit IV (Vector Calculus and Matrix Differentiation).} Partial derivatives
+of the tip coordinates give the Jacobian. We use the gradient and Hessian of
+the damped least-squares objective to find and verify its minimum.
+
+\textbf{Unit V (Optimization).} Gradient descent gives the transpose update.
+Least squares gives the pseudoinverse solution of minimum norm. A Lagrange
+multiplier identifies the closest point on the motion ellipse for an exterior target.
 \begingroup
 \let\section\subsection
 \input{forward_kinematics}
