@@ -34,9 +34,8 @@ does not cause a division by zero.
 \paragraph{Damped least squares.}
 $\Delta\theta = J^{T} (J J^{T} + \lambda^2 I)^{-1} e$.
 Only a $2 \times 2$ system is solved, since $J J^{T}$ is $2 \times 2$.
-The term $\lambda^2 I$ keeps the step bounded near singular poses. We use a
-fixed $\lambda$ and an adaptive $\lambda$ that grows as the arm nears a
-singular pose.
+We use $\lambda=0.1$ for every DLS update. The term $\lambda^2 I$
+keeps the system invertible even when the arm is straight.
 
 \subsection{Time and space complexity}
 For an arm with $n$ links, $J$ is $2 \times n$. Computing $f(\theta)$ and

@@ -155,9 +155,6 @@ the pseudoinverse's success rate and average update count while taking much
 smaller turns in the nearly straight test.
 
 \subsection{Future work}
-A possible extension would be to implement the constrained least-squares
-approach derived using the motion ellipse. With a bound $\|\Delta\theta\|_2\leq\rho$,
-the method would use the pseudoinverse when the required turn fits within
-the bound. Otherwise, it would choose the damping so that $\|\Delta\theta\|_2=\rho$.
-We could then compare its convergence, computational cost and behaviour near
-singularities with the three methods tested here.
+We could repeat the three-method comparison at several initial bend angles
+with $\lambda=0.1$ throughout. For each pose, varying the target direction
+would show when a large pseudoinverse turn increases the first-step error.

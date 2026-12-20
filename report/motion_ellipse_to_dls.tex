@@ -89,7 +89,14 @@ Substituting the two coefficients into $\Delta\theta=a_1v_1+a_2v_2$ gives
  \Delta\theta=\frac{\sigma_1 X_e}{\sigma_1^2+\mu}v_1+
               \frac{\sigma_2 Y_e}{\sigma_2^2+\mu}v_2.
 \]
-For a target outside the ellipse, the multiplier is positive. Writing $\mu=\lambda^2$ gives
+The ellipse gives a geometric interpretation of the two coefficients.
+In our experiments we fix $\lambda=0.1$ and minimise
+\[
+ \norm{J\Delta\theta-e}^2+\lambda^2\norm{\Delta\theta}^2.
+\]
+In the $v_1,v_2$ basis this objective differs from $\mathcal L$ with
+$\mu=\lambda^2$ only by the constant $\lambda^2\rho^2$.
+The same differentiation therefore gives
 \[
  \boxed{\Delta\theta=\frac{\sigma_1 X_e}{\sigma_1^2+\lambda^2}v_1+
               \frac{\sigma_2 Y_e}{\sigma_2^2+\lambda^2}v_2.}
@@ -113,20 +120,15 @@ we recover exactly the two coefficients above. Hence
  \boxed{\Delta\theta=J\T(JJ\T+\lambda^2 I_2)^{-1}e.}
 \]
 
-\subsection*{How does the turn budget determine the damping?}
-For an exterior target, choose $\lambda>0$ so that $Q$ lies on the ellipse. Substituting
-the coefficients into $a_1^2+a_2^2=\rho^2$ gives
+\subsection*{What does fixed damping control?}
+For a component $c_i=u_i\T e$, the DLS coefficient satisfies
 \[
- \left(\frac{\sigma_1X_e}{\sigma_1^2+\lambda^2}\right)^2+
- \left(\frac{\sigma_2Y_e}{\sigma_2^2+\lambda^2}\right)^2=\rho^2.
+ |a_i|=\frac{\sigma_i}{\sigma_i^2+\lambda^2}|c_i|
+ \leq \frac{|c_i|}{2\lambda}=5|c_i|,
 \]
-At $\lambda=0$ the left side exceeds $\rho^2$. It decreases continuously to zero as
-$\lambda$ increases, so exactly one positive value gives the required turn.
-
-\medskip
-With fixed damping, we choose $\lambda$ in advance. The same update minimises
-$\norm{J\Delta\theta-e}^2+\lambda^2\norm{\Delta\theta}^2$, but the resulting turn
-can be larger or smaller than a prescribed $\rho$.
+since $(\sigma_i-\lambda)^2\geq0$. Fixed damping limits amplification
+near a singularity. The turn still depends on the error, so $\rho$
+in the ellipse diagram is not a hard limit on the DLS update.
 
 \subsection*{What if the target lies inside the ellipse?}
 For a target inside or on the ellipse, the minimum-norm exact step already fits the
