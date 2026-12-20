@@ -1,0 +1,65 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm,tikz,booktabs,graphicx,microtype}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{docmute}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\allowdisplaybreaks
+\setcounter{tocdepth}{2}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Inverse kinematics for a three-link planar arm}\\[6pt]
+Adithya Parameswaran, Shrey Ritesh Madapurath, Suhas Raghavendra and Samarth Sathvik\\[3pt]
+AI255TBC \quad Mathematical Algorithms for AI \quad Topic 13
+\end{center}
+\tableofcontents
+\clearpage
+\input{problem_statement}
+\clearpage
+\section{Derivations}
+\textbf{Unit IV.} We use partial derivatives to construct the Jacobian,
+orthogonal projections and the singular value decomposition to describe
+tip motion, and gradients and constrained least squares to derive joint updates.
+\begingroup
+\let\section\subsection
+\input{forward_kinematics}
+\endgroup
+\clearpage
+\subsection{Jacobian transpose}
+\input{derivation_jt}
+\clearpage
+\subsection{Jacobian pseudoinverse}
+\input{derivation_pinv}
+\clearpage
+% Include the complete standalone article with the shared document preamble.
+\begingroup
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert_2}
+\newcommand{\trans}{\mathsf{T}}
+\let\fullheading\subsection
+\let\section\subsubsection
+\let\subsection\paragraph
+\renewcommand{\maketitle}{\fullheading{Damped least squares inverse kinematics}\vspace{1.5em}}
+\input{damped_least_squares_ik}
+\endgroup
+\clearpage
+\begingroup
+\let\section\subsection
+\input{motion_ellipse}
+\input{motion_ellipse_to_dls}
+\endgroup
+\clearpage
+\input{implementation}
+\clearpage\input{experiments}
+\clearpage
+\input{results_discussion}
+\clearpage\section{References}\raggedright
+\begin{enumerate}
+\item S. R. Buss (2009). \emph{Introduction to Inverse Kinematics with Jacobian Transpose, Pseudoinverse and Damped Least Squares Methods}. UC San Diego.
+\item NumPy. \href{https://numpy.org/doc/stable/reference/routines.linalg.html}{Linear algebra routines}, including \texttt{numpy.linalg.svd} and \texttt{numpy.linalg.solve}.
+\end{enumerate}
+\end{document}

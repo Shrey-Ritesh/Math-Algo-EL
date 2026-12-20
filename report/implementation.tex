@@ -38,7 +38,7 @@ The term $\lambda^2 I$ keeps the step bounded near singular poses. We use a
 fixed $\lambda$ and an adaptive $\lambda$ that grows as the arm nears a
 singular pose.
 
-\paragraph{Complexity.}
+\subsection{Time and space complexity}
 For an arm with $n$ links, $J$ is $2 \times n$. Computing $f(\theta)$ and
 $J(\theta)$ costs $O(n)$ each. The cost of one update is:
 
@@ -48,13 +48,14 @@ $J(\theta)$ costs $O(n)$ each. The cost of one update is:
 Method & Main operation & Time & Memory \\
 \midrule
 Jacobian transpose   & $J^{T} e$                         & $O(n)$ & $O(n)$ \\
-Pseudo-inverse       & SVD of $J$                        & $O(n)$ & $O(n)$ \\
+Pseudo-inverse       & Thin SVD of $J$                        & $O(n)$ & $O(n)$ \\
 Damped least squares & $J J^{T}$, then a $2 \times 2$ solve & $O(n)$ & $O(n)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-All three are $O(n)$ per step because $J$ has only 2 rows. A full solve of
-$K$ iterations costs $O(Kn)$ time, and $O(Kn)$ memory if every pose is kept
-in the history. The Jacobian transpose has the cheapest step but usually
-needs the most iterations.
+With two rows, the thin SVD costs $O(2^2 n)$ and $JJ^\top$ contains
+four length-$n$ dot products. The DLS solve is always $2\times2$.
+Thus \textbf{all three methods take $O(n)$ time and $O(n)$ working
+memory per iteration}. A solve with $K$ iterations takes $O(Kn)$ time.
+Saving every pose increases memory to $O(Kn)$.

@@ -1,0 +1,163 @@
+\section{Results}
+\subsection{Convergence on 100 reachable targets}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & Successes & Mean updates & Mean final error\\
+\midrule
+Jacobian transpose ($\alpha=0.05$) & 94/100 & 171.4 & $1.80\times10^{-3}$\\
+Pseudoinverse & 100/100 & 5.6 & $1.26\times10^{-4}$\\
+Fixed DLS ($\lambda=0.1$) & 100/100 & 5.6 & $2.07\times10^{-4}$\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.96\linewidth}\footnotesize
+\textbf{Random reachable targets.} Mean updates include successful runs only.
+Mean final error includes all 100 runs, including the six transpose failures.
+\end{minipage}
+\end{center}
+
+Both the pseudoinverse and fixed DLS reached every target. The transpose
+needed about $31$ times as many updates on successful runs.
+
+\subsection{Stress tests}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Case & Transpose & Pseudoinverse & Fixed DLS\\
+\midrule
+Straight, inward target & --- (1.600) & --- (1.600) & --- (1.600)\\
+Nearly straight & 250 & 6 & 6\\
+Target at full reach & --- (0.02154) & 7 & 12\\
+Beyond reach & --- (1.400) & --- (2.270) & --- (2.103)\\
+Near the base & 182 & 5 & 5\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\footnotesize Entries give updates to success. A dash gives failure at 500 updates
+with final error in parentheses.
+\end{center}
+
+\begin{center}
+\textbf{Largest joint turn from the nearly straight pose}\par
+\begin{tikzpicture}[x=.112\linewidth,y=.57cm,font=\small]
+\foreach \i/\tick in {0/0.01,1/0.1,2/1,3/10,4/100,5/1000}{
+ \draw[black!18] (\i,0)--(\i,3.45);
+ \node[below] at (\i,0){\tick};}
+\draw (0,0)--(5,0);
+\foreach \y/\x/\name/\val in {3/0.6532/Transpose/0.045,2/2.5776/Fixed DLS/3.781,1/4.4609/Pseudoinverse/288.985}{
+ \node[left] at (0,\y){\name};
+ \draw[black!22] (0,\y)--(5,\y);
+ \fill[teal!75!black] (\x,\y) circle (2.6pt);
+ \node[right,fill=white,inner sep=2pt] at (\x+.06,\y){\val};}
+\node at (2.5,-1.3){Peak $\|\Delta\theta\|_2$ in radians (log scale)};
+\end{tikzpicture}
+\end{center}
+The pseudoinverse and DLS both converged in six updates. The
+pseudoinverse's peak turn was $76$ times larger.
+
+\subsection{One pseudoinverse step on three unit links}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Start & $\sigma_{\min}$ & $\|\Delta\theta\|_2$ (rad) & Error after one step\\
+\midrule
+Bent & 0.320813 & 0.3507 & 0.0214\\
+Nearly straight & 0.004629 & 21.6796 & 4.0689\\
+Straight & 0 & 0.0267 & 0.1018\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Starting from $\|e\|=0.1414$, the nearly straight arm increased its
+error almost $29$-fold. The near-extension targets here lie outside
+the workspace, so this test measures first-step behaviour only.
+
+\clearpage
+\subsection{Timing and scaling}
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Method & Three-link time per step ($\mu$s) & Slope from $10^4$ to $10^5$ links\\
+\midrule
+Jacobian transpose & 7.65 & 1.27\\
+Pseudoinverse & 21.42 & 1.03\\
+Fixed DLS & 14.65 & 0.92\\
+\bottomrule
+\end{tabular}
+\end{center}
+The three-link timings include the full iteration. The scaling test
+below times only the update with $J$ already computed.
+\begin{center}
+\IfFileExists{../results/timing_loglog.png}{%
+\includegraphics[width=.68\linewidth]{../results/timing_loglog.png}}{%
+\includegraphics[width=.68\linewidth]{results/timing_loglog.png}}
+\par
+\footnotesize Legend slopes use all ten sizes. The table uses the two endpoints of the last decade.
+\end{center}
+
+\textbf{All three methods cost $O(n)$ per iteration} (Section 3.1).
+The measured slopes approach one between $10^4$ and $10^5$ links,
+with the largest deviation for transpose. Transpose had the cheapest
+step. DLS took $32\%$ less time per step than the pseudoinverse.
+
+\clearpage
+\section{Discussion}
+\subsection{Convergence of the three methods}
+The pseudoinverse and fixed DLS reached all 100 random targets, both averaging
+5.6 updates. The Jacobian transpose reached 94 targets and averaged 171.4 updates
+on those successful runs.
+
+At a full-rank pose, the pseudoinverse tries to correct the entire error in
+one linearised step by solving $J\Delta\theta=e$. The transpose takes a step
+in the direction of steepest decrease of the squared error. With the step
+size we used, it often needed many small corrections to reach the target.
+
+\subsection{Behaviour near singular configurations}
+From the nearly straight pose, the pseudoinverse and DLS both converged in
+six updates. Their largest combined joint turns, however, were $288.985$ and
+$3.781$ radians respectively.
+
+As the arm straightens, the minor axis of the motion ellipse shrinks.
+The pseudoinverse divides the error component along this axis by $\sigma_2$.
+When $\sigma_2$ is small but positive, even a small tip displacement can
+require a large turn. Damping reduces this amplification, but it can also slow
+progress. At full reach, DLS needed twelve updates and the pseudoinverse needed seven.
+
+\subsection{Limits of the linear approximation}
+In the separate one-step test on three unit links, the pseudoinverse requested
+a turn of $21.6796$ radians from the nearly straight pose. The tip error
+increased from $0.1414$ to $4.0689$.
+
+The Jacobian describes how the tip moves at the starting pose. Over such
+a large turn, the links change direction considerably. This explains how
+a turn can satisfy $J\Delta\theta=e$ and still move the tip farther from the target.
+
+\subsection{Reachability and failure to converge}
+\textbf{Reachable target, straight arm.} At full extension along the horizontal
+axis, the motion ellipse collapses to a vertical line segment. The target
+$(2,0)$ requires horizontal motion, so all three methods return a zero turn.
+A slight initial bend allowed all three to converge.
+
+\textbf{Target beyond reach.} The arm can extend only $3.6$ units towards
+$(5,0)$, leaving a minimum error of $1.4$. The transpose reached this bound
+to the reported precision. The pseudoinverse and DLS finished with errors
+of $2.270$ and $2.103$ respectively.
+
+\subsection{Overall comparison}
+The transpose had the cheapest step. For the cases we tested, fixed DLS
+offered the best balance between convergence and joint motion. It matched
+the pseudoinverse's success rate and average update count while taking much
+smaller turns in the nearly straight test.
+
+\subsection{Future work}
+A possible extension would be to implement the constrained least-squares
+approach derived using the motion ellipse. With a bound $\|\Delta\theta\|_2\leq\rho$,
+the method would use the pseudoinverse when the required turn fits within
+the bound. Otherwise, it would choose the damping so that $\|\Delta\theta\|_2=\rho$.
+We could then compare its convergence, computational cost and behaviour near
+singularities with the three methods tested here.

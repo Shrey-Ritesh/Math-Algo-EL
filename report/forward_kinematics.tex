@@ -1,4 +1,4 @@
-% Aditya. Include with amsmath, amssymb, tikz and the arrows.meta library.
+% Adithya. Include with amsmath, amssymb, tikz and the arrows.meta library.
 \begingroup
 \newcommand{\colv}[2]{\begin{pmatrix}#1\\#2\end{pmatrix}}
 \newcommand{\trans}{^{\mathsf T}}
@@ -59,7 +59,7 @@ For an arm with $n$ links, the same addition gives
  \qquad\text{where}\qquad \phi_i=\sum_{k=1}^i\theta_k.
 \]
 
-\subsection*{Range of the Arm}
+\newpage\subsection*{Range of the Arm}
 Let $S=\sum_{i=1}^n L_i$ and $M=\max_i L_i$. Assume all joints can turn freely
 and the links can overlap. The greatest distance from the base is $S$, attained when all links point in the same direction.
 
@@ -85,6 +85,46 @@ Hence a target $t$ is reachable if and only if
 \end{tikzpicture}
 \end{center}
 Three unit links close to form an equilateral triangle. With lengths $3,1,1$, the two shorter links together fall one unit short of the base.
+
+
+\subsection*{How the tip returns to the base}
+For the experimental arm, $M=1.5$ and $S-M=1.2+0.9=2.1$.
+Starting at $P_0$, follow the arrows around the triangle. The last two
+links bend so that their combined displacement exactly cancels the first link.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+ \definecolor{longlink}{HTML}{163451}
+ \definecolor{shortlink}{HTML}{007766}
+ \definecolor{endpoint}{HTML}{BA4619}
+ \coordinate (A) at (0,0);
+ \coordinate (B) at (8,0);
+ \coordinate (C) at (2.88,3.84);
+ \fill[shortlink!5] (A)--(B)--(C)--cycle;
+ \draw[longlink,line width=2pt] (A)--(B) node[midway,below=5pt] {$L_1=M=1.5$};
+ \draw[shortlink,line width=2pt] (B)--(C) node[midway,above right=3pt] {$L_2=1.2$};
+ \draw[shortlink,line width=2pt] (C)--(A) node[midway,above left=3pt] {$L_3=0.9$};
+ \foreach \a/\b/\colour in {A/B/longlink,B/C/shortlink,C/A/shortlink}{
+   \draw[\colour,line width=2pt,-{Stealth[length=4mm,width=3.4mm]}] (\a)--(barycentric cs:\a=0.45,\b=0.55);
+ }
+ \filldraw[fill=white,draw=longlink,line width=1.2pt] (B) circle (3pt) node[right=5pt] {$P_1$};
+ \filldraw[fill=white,draw=shortlink,line width=1.2pt] (C) circle (3pt) node[above=5pt] {$P_2$};
+ \filldraw[fill=white,draw=endpoint,line width=1.2pt] (A) circle (5pt);
+ \fill[endpoint] (A) circle (2.5pt) node[left=8pt,align=right] {Base and tip\\$P_0=P_3$};
+ \draw[shortlink,densely dashed,thick,->] (8,-1.08)--(0,-1.08);
+ \node[shortlink,below] at (4,-1.12) {$P_3-P_1$};
+\end{tikzpicture}
+\end{center}
+The dashed arrow shows the return displacement, drawn slightly below the
+first link. Its length is $1.5$ even though the two links together measure $2.1$.
+\[
+ \underbrace{(P_1-P_0)}_{\text{first link}}+
+ \underbrace{(P_3-P_1)}_{\text{last two links}}=0
+ \quad\Longrightarrow\quad P_3=P_0.
+\]
+When $S-M>M$, the links can close into a polygon with positive area.
+At equality, they close along a straight line. If $S-M<M$, even a
+straight return leaves a gap of $M-(S-M)$.
 
 \newpage
 \section*{The Jacobian}

@@ -56,8 +56,8 @@ where $e = t - f(\theta)$ is the current tip error.
 \paragraph{Goal:}
 We will compare the three methods on iterations to converge, time per step,
 behaviour near singular (straight-arm) poses, and how the cost scales with
-the number of links. All core algorithms are written from scratch in Python
-with NumPy, library routines are used only to validate results.
+the number of links. We implement the update rules in Python using NumPy for
+matrix operations, singular value decomposition and linear solves.
 
 \paragraph{Assumptions:}
 The arm is planar and purely kinematic (no masses, forces or dynamics),
